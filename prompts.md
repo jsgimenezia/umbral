@@ -39,6 +39,21 @@ El proyecto se ha documentado con un reparto de papeles fijo entre herramientas 
 - **Hook `UserPromptSubmit`** (`.claude/hooks/log-prompt.sh`): registra cada prompt lanzado en `.claude/prompt-log.md`, que git ignora. Se diseñó con la documentación oficial de hooks, se probó con seis casos en un directorio temporal y el autor comprobó él mismo que registraba un prompt real.
 - **Documento congelado:** desde la versión 1.8, el documento de producto solo cambia como excepción anotada en su historial.
 
+### Fases del ciclo de vida en las que se usa la IA
+
+Estado a 30 de noviembre de 2026. «Usada» es lo ya hecho; «Planificada» es lo previsto y aún sin hacer.
+
+| Fase | Estado | Cómo se usa la IA | Dónde |
+|---|---|---|---|
+| Análisis | Usada | La idea inicial con Gemini. El análisis del problema, los requisitos y el alcance con Claude Code, y revisiones críticas con otros agentes | Secciones 1, 2.1 y 2.3 |
+| Diseño | Usada | Elección del stack, arquitectura, modelo de datos, seguridad y especificación de la API, con revisión adversarial de otros modelos | Secciones 2, 3 y 4 |
+| Implementación | Usada en parte | Ya está hecho el script de medición de la IA, escrito con Claude Code en la terminal (rama `spike/medicion-ia`). El código de la aplicación lo escribirán agentes de código a partir de la Entrega 2, con `CLAUDE.md` y hooks y siguiendo los tickets | Secciones 2.6 y 6 |
+| Pruebas | Usada en parte | Ya está hecha la medición de modelos, con el criterio fijado antes de medir. Los tests unitarios, de integración y E2E están planificados: los escribirá un contexto del agente distinto del que implementa, con el test antes del código en las reglas de negocio | Sección 2.6 (aquí y en el README) |
+| Despliegue | Planificada | Docker Compose y la integración continua con GitHub Actions los preparará un agente de código en la Entrega 2. No habrá URL pública: se ejecuta en local | Apartado 2.4 del README |
+| Mantenimiento | Sin planificar | El documento de producto no define una fase de mantenimiento para el MVP, así que no hay un plan de uso de IA para ella | — |
+
+**Resumen:** dos fases usadas, dos usadas en parte, una planificada y una sin planificar.
+
 ## Índice
 
 1. [Descripción general del producto](#1-descripción-general-del-producto)
@@ -335,7 +350,7 @@ El prompt lo redactó la sesión de escritorio tras revisar el informe de la ter
 
 ---
 
-### 3. Modelo de Datos
+## 3. Modelo de Datos
 
 **Prompt 1: adaptar la herramienta a cada sector**
 
@@ -360,7 +375,7 @@ El prompt lo redactó la sesión de escritorio tras revisar el informe de la ter
 
 ---
 
-### 4. Especificación de la API
+## 4. Especificación de la API
 
 **Prompt 1: los ejemplos de error eran todos iguales** (Claude Code, app de escritorio, Opus 5.5)
 
@@ -394,7 +409,7 @@ El prompt lo redactó la sesión de escritorio tras revisar el informe de la ter
 
 ---
 
-### 5. Historias de Usuario
+## 5. Historias de Usuario
 
 **Contexto.** El documento de producto describía Umbral con 36 requisitos funcionales y no tenía historias de usuario escritas. El 19 de octubre el autor pasó a la sesión de escritorio (Claude Code, `claude-opus-5-5`) una lección nueva del máster sobre el proyecto final y le pidió comprobar si algo chocaba con lo previsto. Entre otros puntos, la IA señaló que la lección recomienda planificar entre 3 y 5 historias imprescindibles y 1 o 2 deseables, y que el documento no tenía esa priorización. Los prompts de esta sección salen de ahí. Se han copiado de la transcripción de esa sesión.
 
@@ -434,7 +449,7 @@ El prompt lo redactó la sesión de escritorio tras revisar el informe de la ter
 
 ---
 
-### 6. Tickets de Trabajo
+## 6. Tickets de Trabajo
 
 **Prompt 1: auditoría de preparación para el desarrollo** (Claude Code, app de escritorio, sesión aparte, Opus 5.5)
 
@@ -468,6 +483,6 @@ El prompt lo redactó la sesión de escritorio tras revisar el informe de la ter
 
 ---
 
-### 7. Pull Requests
+## 7. Pull Requests
 
 **Prompt 1:** _Pendiente: no habrá pull requests de backend, frontend y base de datos hasta la entrega final._

@@ -13,7 +13,7 @@ y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
 - No escribas código de la aplicación (ni backend, ni frontend, ni migraciones).
   Los fragmentos ilustrativos dentro de la documentación sí están permitidos.
 - Excepción: el script desechable de medición de la IA en `scripts/spike/`. Solo se
-  escribe en la rama `spike/medicion-ia`, nunca en `feature/entrega-1-JSG`, que es solo
+  escribe en la rama `spike/medicion-ia`, nunca en `feature/entrega-1-jsg`, que es solo
   documentación: si la rama actual no es `spike/medicion-ia`, no toques `scripts/spike/`.
   No cuenta como código de la aplicación. Usa solo casos ficticios y lee la clave de la
   variable de entorno `ANTHROPIC_API_KEY`, nunca del repositorio.
@@ -47,7 +47,7 @@ y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
 - No ejecutes `git add`, `commit`, `push`, `switch`, `checkout`, `rebase` ni nada que
   cambie el repositorio. Solo lectura (`status`, `diff`, `log`, `show`).
 - El autor hace los commits. Si crees que algo merece un commit, sugiere el mensaje.
-- Rama de trabajo: `feature/entrega-1-JSG`, y `spike/medicion-ia` solo para el script de
+- Rama de trabajo: `feature/entrega-1-jsg`, y `spike/medicion-ia` solo para el script de
   medición. No cambies de rama: lo hace el autor.
 
 ## Registro de prompts

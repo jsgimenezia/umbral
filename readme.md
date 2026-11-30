@@ -31,7 +31,7 @@ No hay despliegue público: el sistema se ejecutará en local con Docker Compose
 
 ### 0.5. URL o archivo comprimido del repositorio
 
-[github.com/jsgimenezia/AI4Devs-finalproject](https://github.com/jsgimenezia/AI4Devs-finalproject), repositorio público. Esta entrega está en la rama `feature/entrega-1-JSG`.
+[github.com/jsgimenezia/umbral](https://github.com/jsgimenezia/umbral), repositorio público. Esta entrega está en la rama `feature/entrega-1-jsg`.
 
 ---
 
@@ -134,8 +134,8 @@ Las dos deseables son la IA. Como la herramienta funciona completa sin ella, pue
 1. Clonar el repositorio:
 
    ```bash
-   git clone https://github.com/jsgimenezia/AI4Devs-finalproject.git
-   cd AI4Devs-finalproject
+   git clone https://github.com/jsgimenezia/umbral.git
+   cd umbral
    ```
 
 2. Copiar el archivo de ejemplo de variables de entorno, que estará versionado, y ajustarlo si hace falta. **No hace falta ninguna clave de IA**: sin ella, la aplicación usa el proveedor simulado.
@@ -1339,7 +1339,7 @@ Tres tickets de la Entrega 2, uno por capa, que juntos hacen posibles H2 y H3. S
 
 ## 7. Pull Requests
 
-> **Planificado para la entrega final.** En la Entrega 1 todavía no hay código, así que no hay pull requests. El desarrollo se hará con ramas de funcionalidad y pull requests dentro del fork, y aquí se documentarán al menos tres: una por cada ticket de la sección 6 (base de datos, backend y frontend).
+> **Planificado para la entrega final.** En la Entrega 1 todavía no hay código, así que no hay pull requests. El desarrollo se hará con ramas de funcionalidad y pull requests dentro del repositorio, y aquí se documentarán al menos tres: una por cada ticket de la sección 6 (base de datos, backend y frontend).
 
 **Pull Request 1**
 
