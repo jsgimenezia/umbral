@@ -4,40 +4,29 @@ Este archivo recoge una **selección** de los prompts más representativos de la
 
 ## Notas generales
 
-- **Herramientas y modelos** (comprobados en los registros de cada sesión, salvo donde se indica):
-  - **Claude Code, app de escritorio**, la sesión principal de todo el proyecto. Usó `claude-sonnet-5-5` con esfuerzo `high` el 17 y el 18 de octubre: el autor intentó cambiar a Opus esos días, pero el cambio no llegó a aplicarse. Desde el 19 de octubre usa `claude-opus-5-5`. Con ese modelo se analizó la revisión del tech lead (más abajo), se definieron las historias (sección 5), se preparó y analizó la medición de la IA (sección 2.6), se escribió el README y se revisó su coherencia con el documento (secciones 4 y 6).
-  - **Claude Code, terminal**, `claude-opus-5-5`, en dos sesiones:
-    - la revisión crítica de octubre (sección 2.3): 121 mensajes con Opus y 1 con Sonnet, una prueba del hook anterior al cambio de modelo. El esfuerzo `high` lo indica el autor y no consta en el registro;
-    - la escritura del script de medición de la IA, el 18 de noviembre (sección 2.6): 138 mensajes, todos con Opus. Usó la skill `claude-api` de Claude Code, con la referencia de la API de Anthropic, para consultar la salida estructurada, los modelos y los precios.
-  - **Claude Code, app de escritorio, sesión aparte**, `claude-opus-5-5`, el 21 de noviembre: la auditoría de preparación para el desarrollo (sección 6).
-  - **Gemini**, en una conversación independiente, solo para la idea inicial y, más tarde, una revisión del documento de producto. El autor indica que el modelo era «Gemini 4 Argon»; no se ha podido comprobar.
-- **Subagentes y herramientas auxiliares:** desde la sesión de escritorio se usó un subagente de lectura web para comprobar los precios de la API en la página oficial de Anthropic, y el navegador integrado de la app para comprobar que los diagramas Mermaid se dibujan sin errores.
-- **Fidelidad:** los prompts están copiados **tal cual**, con sus erratas. Cuando un prompt contenía datos personales o de trabajo del autor, esos fragmentos se han sustituido por `[… omitido por privacidad]`. Los textos pegados de otro agente y los fragmentos muy largos se han sustituido por `[… omitido por extensión]`. Se han quitado de los textos las etiquetas de «contenido pegado» que añade la herramienta.
-- **De dónde salen los prompts:** los de la terminal, del registro que escribe el hook (`.claude/prompt-log.md`, local y no versionado); los de la app de escritorio, de la transcripción de cada sesión.
-- **Qué falta:** la sección 7 se completará cuando haya pull requests, en la entrega final.
-- **Dónde está el resultado:** el documento de producto está en [`docs/producto.md`](docs/producto.md) y la ficha del proyecto, en [`readme.md`](readme.md).
+- **Fidelidad:** los prompts están copiados **tal cual**, con sus erratas. Los fragmentos con datos personales o de trabajo del autor se han sustituido por `[… omitido por privacidad]`, y los textos pegados de otro agente o muy largos, por `[… omitido por extensión]`. Los de la terminal salen del registro que escribe el hook (`.claude/prompt-log.md`, local y no versionado); los de la app de escritorio, de la transcripción de cada sesión.
 
-### Flujo de trabajo con IA
+### Herramientas y modelos
 
-El proyecto se ha documentado con un reparto de papeles fijo entre herramientas y personas:
+| Herramienta | Modelo | Para qué |
+|---|---|---|
+| Claude Code, app de escritorio | `claude-opus-5-5` desde el 19 de octubre; antes, `claude-sonnet-5-5` con esfuerzo `high` (ver sección 3) | Sesión principal de todo el proyecto: análisis, historias (sección 5), preparación y análisis de la medición de la IA (2.6), README y verificación de cada cambio. Redacta además los prompts que el autor lanza en la terminal. En una sesión aparte, el 21 de noviembre, hizo la auditoría de preparación para el desarrollo (sección 6) |
+| Claude Code, terminal | `claude-opus-5-5` | Revisión crítica del documento de producto en octubre (2.3) y escritura del script de medición de la IA el 18 de noviembre (2.6) |
+| Gemini | «Gemini 4 Argon», según el autor; no se ha podido comprobar | Idea inicial (sección 1) y una revisión del documento de producto |
 
-1. **Idea:** una conversación con Gemini dio la idea inicial, que después se acotó con Claude al contexto del autor y a las 30 horas del MVP (sección 1).
-2. **Análisis y redacción (Claude Code, app de escritorio):** es el interlocutor principal. Analiza las peticiones del autor, propone opciones con una recomendación, escribe el documento de producto y el README cuando el autor se lo pide expresamente, y **redacta los prompts autocontenidos** que el autor lanza en la terminal. Para el README, el autor decidió que lo escribiera esta sesión por tener todo el contexto, y midió su propio tiempo con un temporizador para contrastarlo con el plan de horas.
-3. **Ejecución y revisión adversarial (Claude Code, terminal):** abierta dentro del repositorio, así que se le aplican `CLAUDE.md` y el hook. Revisa los documentos con mirada crítica, aplica cambios y escribió el script de medición en su rama.
-4. **Verificación:** ningún resumen de un agente se da por bueno sin comprobarlo. Tras cada cambio, la sesión de escritorio lo verifica en solo lectura con comprobaciones mecánicas: tablas, bloques de código, referencias cruzadas, cobertura de requisitos, diagramas y estado de git. Por ejemplo, antes de cerrar la Entrega 1 se contrastó cada afirmación del README con el documento de producto, y se corrigieron cinco imprecisiones en el README.
-5. **Revisiones humanas:** un tech lead del equipo del autor (más abajo) y un compañero con su propio asistente (sección 2.5), además de dos revisiones de coherencia encargadas por el autor (secciones 4 y 6).
-6. **Decisiones y git:** las decisiones de producto las toma siempre el autor, y la IA marca como cuestión abierta lo que no está decidido. El autor ejecuta todos los commits y push, por práctica; la IA solo da los comandos y comprueba el resultado. Cuando la IA se excede, el autor la corrige: por ejemplo, la plantilla del README tiene más apartados que los que el enunciado pide para la Entrega 1, y se reclasificaron como obligatorios o dudosos (sección 16.2 del documento).
+### Contexto avanzado
 
-**Revisión humana del tech lead (19 de octubre de 2026).** Una persona del equipo del autor revisó la versión 1.1 del documento con sus propias herramientas, que no se documentan aquí, así que no hay prompts suyos. Es el ajuste humano de más peso de la fase de documentación.
-- **Su valoración:** diseño sólido y riguroso, pero con demasiada especificación de nivel de producción para un MVP de 30 horas. Recomendó aplicar el orden de recorte desde el principio, no como plan B. Echó en falta escenarios Given/When/Then, un ejemplo trabajado de principio a fin, un glosario y una tabla única de errores, algo irónico en un producto cuyo propósito son los criterios de aceptación.
-- **Qué aportó:** esas cuatro piezas y un orden de construcción para implementar con IA, sin modificar el resto.
-- **Cómo se procesó:** la sesión de escritorio (Opus 5.5) comprobó que el cambio solo añadía contenido y encontró ocho errores en las piezas nuevas; entre ellos, que el texto exportado del ejemplo no era el que produce la plantilla, lo que destapó un problema real de diseño (cuestión 23 del documento). El autor tomó tres decisiones (códigos de error 401, 403, 422 y 429; precedencia de `UNICO_REVISOR` en la autodecisión; construcción en dos oleadas) y se escribió la versión 1.2. Después, la terminal (Opus 5.5) encontró siete puntos más, entre ellos un riesgo de seguridad (limitar los intentos de inicio de sesión sin la dirección real del cliente habría bloqueado a todos los usuarios a la vez) y un criterio de aceptación propuesto por la IA que tomaba una decisión de producto que nadie había pedido.
-- **Ajuste humano:** el autor pidió una revisión a una persona con criterio técnico sobre un documento que ya había pasado varias revisiones con IA, e incorporó sus aportaciones como excepción a la congelación del documento.
-
-**Reglas y automatizaciones:**
-- **`CLAUDE.md`:** fase actual del proyecto, fuente de verdad, idioma, git en solo lectura, ramas permitidas y tratamiento de secretos. El autor revisó un borrador y delegó en la IA las tres cuestiones que quedaban abiertas (escribir directamente en los entregables, dejar el registro de prompts fuera de git y mantener la regla de informar al terminar).
+- **`CLAUDE.md`:** fase actual del proyecto, fuente de verdad, idioma, git en solo lectura, ramas permitidas y tratamiento de secretos. El autor revisó un borrador y delegó en la IA tres cuestiones abiertas (escribir directamente en los entregables, dejar el registro de prompts fuera de git y mantener la regla de informar al terminar).
 - **Hook `UserPromptSubmit`** (`.claude/hooks/log-prompt.sh`): registra cada prompt lanzado en `.claude/prompt-log.md`, que git ignora. Se diseñó con la documentación oficial de hooks, se probó con seis casos en un directorio temporal y el autor comprobó él mismo que registraba un prompt real.
-- **Documento congelado:** desde la versión 1.8, el documento de producto solo cambia como excepción anotada en su historial.
+- **Skill `claude-api`**, de Claude Code: la terminal la usó para consultar la referencia de la API de Anthropic (salida estructurada, modelos y precios).
+- **Subagentes y herramientas auxiliares:** un subagente de lectura web para comprobar los precios de la API en la página oficial de Anthropic, y el navegador integrado de la app para comprobar que los diagramas Mermaid se dibujan sin errores.
+
+### Criterio humano
+
+- **Las decisiones de producto las toma siempre el autor.** La IA marca como cuestión abierta lo que no está decidido y, cuando se excede, el autor la corrige: por ejemplo, la plantilla del README tiene más apartados que los que el enunciado pide para la Entrega 1, y se reclasificaron como obligatorios o dudosos (sección 16.2 del documento).
+- **Ningún resumen de un agente se da por bueno sin comprobarlo.** Tras cada cambio, la sesión de escritorio lo verifica en solo lectura (tablas, bloques de código, referencias cruzadas, cobertura de requisitos, diagramas y estado de git). Antes de cerrar la Entrega 1 se contrastó cada afirmación del README con el documento de producto y se corrigieron cinco imprecisiones.
+- **El autor ejecuta todos los commits y push**, por práctica; la IA solo da los comandos y comprueba el resultado.
+- **Revisiones humanas:** un tech lead del equipo del autor (19 de octubre de 2026) y un compañero con su propio asistente (sección 2.5). El tech lead revisó la versión 1.1 del documento con sus propias herramientas, así que no hay prompts suyos. Valoró el diseño como sólido pero con demasiada especificación para un MVP de 30 horas, y echó en falta escenarios Given/When/Then, un ejemplo trabajado, un glosario y una tabla única de errores. Aportó esas cuatro piezas y un orden de construcción. La IA encontró después ocho errores en ellas, entre otros que el texto exportado del ejemplo no era el de la plantilla, lo que destapó un problema real de diseño (cuestión 23). El autor buscó esta revisión sobre un documento que ya había pasado varias revisiones con IA e incorporó sus aportaciones como excepción a la congelación del documento.
 
 ### Fases del ciclo de vida en las que se usa la IA
 
