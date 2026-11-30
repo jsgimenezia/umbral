@@ -1,17 +1,43 @@
 # Registro de uso de IA — Umbral
 
-Este archivo recoge una **selección** de los prompts más representativos de la fase de documentación (del 17 al 20 de octubre de 2026), con un máximo de 3 por sección.
+Este archivo recoge una **selección** de los prompts más representativos de la fase de documentación (del 17 de octubre al 21 de noviembre de 2026), con un máximo de 3 por sección.
 
 ## Notas generales
 
-- **Herramientas y modelos:**
-  - **Claude Code, app de escritorio**, modelo `claude-sonnet-5-5` con esfuerzo `high` el 17 y el 18 de octubre. El autor intentó cambiar a Opus en esos días, pero la transcripción muestra que el cambio no llegó a aplicarse: todos los mensajes del asistente de esos días figuran con `claude-sonnet-5-5`. Desde el 19 de octubre el cambio a `claude-opus-5-5` sí se aplicó (comprobado en los datos de la sesión). Con ese modelo se analizó la revisión externa y se escribió la versión 1.2 del documento (sección 10), y después se definieron las historias de usuario y se escribió la versión 1.3 (sección 5).
-  - **Claude Code, terminal**, para la revisión crítica y la aplicación de cambios (sección 9): modelo `claude-opus-5-5`. Se comprobó en el registro local de la sesión: 121 mensajes del asistente con `claude-opus-5-5` y 1 con `claude-sonnet-5-5` (el primero, una prueba del hook, anterior al cambio de modelo). El esfuerzo `high` lo indica el autor y no consta en el registro.
-  - **Gemini**, en una conversación independiente, solo para generar la idea inicial y, más tarde, revisar el documento de producto. El autor indica que el modelo era «Gemini 4 Argon»; no se ha podido comprobar.
-- **Fidelidad:** los prompts están copiados **tal cual**, con sus erratas. Cuando un prompt contenía datos personales o de trabajo del autor, esos fragmentos se han sustituido por `[… omitido por privacidad]`. Los textos pegados de otro agente se han sustituido por `[… omitido por extensión]`.
-- **Qué falta:** las secciones 2.3, 2.6, 4, 6 y 7 se rellenarán al redactar esas partes del `readme.md`. Los prompts de esa fase se registran automáticamente con un hook (`.claude/hooks/log-prompt.sh`).
-- **De dónde salen los prompts de la sección 9:** del registro que escribe el hook (`.claude/prompt-log.md`, local y no versionado), con el texto tal como se lanzó.
-- **Dónde está el resultado:** el documento de producto resultante está en [`docs/producto.md`](docs/producto.md).
+- **Herramientas y modelos** (comprobados en los registros de cada sesión, salvo donde se indica):
+  - **Claude Code, app de escritorio**, la sesión principal de todo el proyecto. Usó `claude-sonnet-5-5` con esfuerzo `high` el 17 y el 18 de octubre: el autor intentó cambiar a Opus esos días, pero el cambio no llegó a aplicarse. Desde el 19 de octubre usa `claude-opus-5-5`. Con ese modelo se analizó la revisión del tech lead (más abajo), se definieron las historias (sección 5), se preparó y analizó la medición de la IA (sección 2.6), se escribió el README y se revisó su coherencia con el documento (secciones 4 y 6).
+  - **Claude Code, terminal**, `claude-opus-5-5`, en dos sesiones:
+    - la revisión crítica de octubre (sección 2.3): 121 mensajes con Opus y 1 con Sonnet, una prueba del hook anterior al cambio de modelo. El esfuerzo `high` lo indica el autor y no consta en el registro;
+    - la escritura del script de medición de la IA, el 18 de noviembre (sección 2.6): 138 mensajes, todos con Opus. Usó la skill `claude-api` de Claude Code, con la referencia de la API de Anthropic, para consultar la salida estructurada, los modelos y los precios.
+  - **Claude Code, app de escritorio, sesión aparte**, `claude-opus-5-5`, el 21 de noviembre: la auditoría de preparación para el desarrollo (sección 6).
+  - **Gemini**, en una conversación independiente, solo para la idea inicial y, más tarde, una revisión del documento de producto. El autor indica que el modelo era «Gemini 4 Argon»; no se ha podido comprobar.
+- **Subagentes y herramientas auxiliares:** desde la sesión de escritorio se usó un subagente de lectura web para comprobar los precios de la API en la página oficial de Anthropic, y el navegador integrado de la app para comprobar que los diagramas Mermaid se dibujan sin errores.
+- **Fidelidad:** los prompts están copiados **tal cual**, con sus erratas. Cuando un prompt contenía datos personales o de trabajo del autor, esos fragmentos se han sustituido por `[… omitido por privacidad]`. Los textos pegados de otro agente y los fragmentos muy largos se han sustituido por `[… omitido por extensión]`. Se han quitado de los textos las etiquetas de «contenido pegado» que añade la herramienta.
+- **De dónde salen los prompts:** los de la terminal, del registro que escribe el hook (`.claude/prompt-log.md`, local y no versionado); los de la app de escritorio, de la transcripción de cada sesión.
+- **Qué falta:** la sección 7 se completará cuando haya pull requests, en la entrega final.
+- **Dónde está el resultado:** el documento de producto está en [`docs/producto.md`](docs/producto.md) y la ficha del proyecto, en [`readme.md`](readme.md).
+
+### Flujo de trabajo con IA
+
+El proyecto se ha documentado con un reparto de papeles fijo entre herramientas y personas:
+
+1. **Idea:** una conversación con Gemini dio la idea inicial, que después se acotó con Claude al contexto del autor y a las 30 horas del MVP (sección 1).
+2. **Análisis y redacción (Claude Code, app de escritorio):** es el interlocutor principal. Analiza las peticiones del autor, propone opciones con una recomendación, escribe el documento de producto y el README cuando el autor se lo pide expresamente, y **redacta los prompts autocontenidos** que el autor lanza en la terminal. Para el README, el autor decidió que lo escribiera esta sesión por tener todo el contexto, y midió su propio tiempo con un temporizador para contrastarlo con el plan de horas.
+3. **Ejecución y revisión adversarial (Claude Code, terminal):** abierta dentro del repositorio, así que se le aplican `CLAUDE.md` y el hook. Revisa los documentos con mirada crítica, aplica cambios y escribió el script de medición en su rama.
+4. **Verificación:** ningún resumen de un agente se da por bueno sin comprobarlo. Tras cada cambio, la sesión de escritorio lo verifica en solo lectura con comprobaciones mecánicas: tablas, bloques de código, referencias cruzadas, cobertura de requisitos, diagramas y estado de git. Por ejemplo, antes de cerrar la Entrega 1 se contrastó cada afirmación del README con el documento de producto, y se corrigieron cinco imprecisiones en el README.
+5. **Revisiones humanas:** un tech lead del equipo del autor (más abajo) y un compañero con su propio asistente (sección 2.5), además de dos revisiones de coherencia encargadas por el autor (secciones 4 y 6).
+6. **Decisiones y git:** las decisiones de producto las toma siempre el autor, y la IA marca como cuestión abierta lo que no está decidido. El autor ejecuta todos los commits y push, por práctica; la IA solo da los comandos y comprueba el resultado. Cuando la IA se excede, el autor la corrige: por ejemplo, la plantilla del README tiene más apartados que los que el enunciado pide para la Entrega 1, y se reclasificaron como obligatorios o dudosos (sección 16.2 del documento).
+
+**Revisión humana del tech lead (19 de octubre de 2026).** Una persona del equipo del autor revisó la versión 1.1 del documento con sus propias herramientas, que no se documentan aquí, así que no hay prompts suyos. Es el ajuste humano de más peso de la fase de documentación.
+- **Su valoración:** diseño sólido y riguroso, pero con demasiada especificación de nivel de producción para un MVP de 30 horas. Recomendó aplicar el orden de recorte desde el principio, no como plan B. Echó en falta escenarios Given/When/Then, un ejemplo trabajado de principio a fin, un glosario y una tabla única de errores, algo irónico en un producto cuyo propósito son los criterios de aceptación.
+- **Qué aportó:** esas cuatro piezas y un orden de construcción para implementar con IA, sin modificar el resto.
+- **Cómo se procesó:** la sesión de escritorio (Opus 5.5) comprobó que el cambio solo añadía contenido y encontró ocho errores en las piezas nuevas; entre ellos, que el texto exportado del ejemplo no era el que produce la plantilla, lo que destapó un problema real de diseño (cuestión 23 del documento). El autor tomó tres decisiones (códigos de error 401, 403, 422 y 429; precedencia de `UNICO_REVISOR` en la autodecisión; construcción en dos oleadas) y se escribió la versión 1.2. Después, la terminal (Opus 5.5) encontró siete puntos más, entre ellos un riesgo de seguridad (limitar los intentos de inicio de sesión sin la dirección real del cliente habría bloqueado a todos los usuarios a la vez) y un criterio de aceptación propuesto por la IA que tomaba una decisión de producto que nadie había pedido.
+- **Ajuste humano:** el autor pidió una revisión a una persona con criterio técnico sobre un documento que ya había pasado varias revisiones con IA, e incorporó sus aportaciones como excepción a la congelación del documento.
+
+**Reglas y automatizaciones:**
+- **`CLAUDE.md`:** fase actual del proyecto, fuente de verdad, idioma, git en solo lectura, ramas permitidas y tratamiento de secretos. El autor revisó un borrador y delegó en la IA las tres cuestiones que quedaban abiertas (escribir directamente en los entregables, dejar el registro de prompts fuera de git y mantener la regla de informar al terminar).
+- **Hook `UserPromptSubmit`** (`.claude/hooks/log-prompt.sh`): registra cada prompt lanzado en `.claude/prompt-log.md`, que git ignora. Se diseñó con la documentación oficial de hooks, se probó con seis casos en un directorio temporal y el autor comprobó él mismo que registraba un prompt real.
+- **Documento congelado:** desde la versión 1.8, el documento de producto solo cambia como excepción anotada en su historial.
 
 ## Índice
 
@@ -22,9 +48,6 @@ Este archivo recoge una **selección** de los prompts más representativos de la
 5. [Historias de usuario](#5-historias-de-usuario)
 6. [Tickets de trabajo](#6-tickets-de-trabajo)
 7. [Pull requests](#7-pull-requests)
-8. [Prompts transversales: preparación del repositorio y del flujo de trabajo](#8-prompts-transversales-preparación-del-repositorio-y-del-flujo-de-trabajo)
-9. [Revisión crítica con otro modelo y aplicación de los cambios](#9-revisión-crítica-con-otro-modelo-y-aplicación-de-los-cambios)
-10. [Revisión humana externa](#10-revisión-humana-externa)
 
 ---
 
@@ -53,7 +76,7 @@ Este archivo recoge una **selección** de los prompts más representativos de la
 
 ---
 
-## 2. Arquitectura del sistema
+## 2. Arquitectura del Sistema
 
 ### **2.1. Diagrama de arquitectura:**
 
@@ -99,168 +122,9 @@ Este archivo recoge una **selección** de los prompts más representativos de la
 - **Resultado:** antes de contestar, Claude Code consultó la referencia actualizada de la API de Anthropic (modelos, precios y salida estructurada) y describió el flujo con el SDK oficial de TypeScript, la salida estructurada con esquema y el proveedor simulado para pruebas. El modelo y el esfuerzo se dejaron para decidir **midiendo** con los ejemplos. Los valores genéricos pasaron a la sección 6.9 del documento.
 - **Ajuste humano:** el autor fijó el proveedor y dejó explícito que los valores se afinarían al implementar.
 
-**Prompt 3: alternativa gratuita**
-
-> una cosa respecto al modelo, hay alguna forma de montar el mvp con un modelo gratuito de cualquier proveedor?
-
-- **Resultado:** búsqueda de opciones (Ollama local, Gemini, Groq, OpenRouter), con la advertencia de que las fuentes eran de terceros y discrepaban. El asistente recomendó, y el autor eligió, **mantener solo Anthropic** en el MVP y dejar las demás en el roadmap.
-- **Ajuste humano:** decisión del autor tras contrastar coste y esfuerzo.
-
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
 
-**Prompt 1:** _Pendiente: se completará al redactar esta sección del `readme.md`._
-
-### **2.4. Infraestructura y despliegue**
-
-**Prompt 1: ¿hace falta hosting?**
-
-> antes de seguir con avanzando, no podemos hacer que el mvp para el proyecto sea todo en local? necesitamos un hosting si o si para el mvp?
-
-- **Resultado:** el asistente contrastó el enunciado, que lista «despliegue» en la entrega final sin definirlo, y adoptó una lectura prudente (un despliegue real se espera).
-
-**Prompt 2: corrección con evidencia**
-
-> no, antes de seguir terminemos de aclarar esto, yo te digo cuando quiero seguir. la entrega final no tiene que estar en una url pública, eso te lo puedo asegurar. Lo que si tiene que tener la entrega final es la forma de correr el proyecto en local. Si te fijas en el proyecto de ejemplo 1 de los que vienen en la documentación (https://github.com/LIDR-academy-temp/AI4Devs-finalproject-Example1) tiene la instalación para correr backend y frontend en local
-
-- **Resultado:** el asistente comprobó el ejemplo señalado (guía de arranque local y documento de despliegue sin URL pública), adoptó la decisión y rehízo el plan: todo con Docker Compose en local y apartado de despliegue documentado sin ejecutarse.
-- **Ajuste humano:** el autor corrigió una lectura demasiado prudente del enunciado con un dato que conocía y con un precedente verificable.
-
-### **2.5. Seguridad**
-
-**Prompt 1: permisos, sesión y aislamiento**
-
-> 1. un solo equipo por usuario para el mvp, dime el dolor si decidimos ampliarlo después
-> 2. si, el solicitante solo ve sus peticiones, hay usuarios administradores o similar que ven todo?
-> 3. correcto, solo decide si es el único. importante que si solo hay uno la petición no se quede bloqueada eternamente
-> 4. Si, debería ser así. Dime si añade mucha complejidad para el mvp, porque si es así podemos usar tokens en logal storage.
-> 5. Si, es fundamental para garantizar que solo se pueden ver los datos de tu equipo
-
-- **Resultado:** el equipo activo viaja en la sesión (para poder ampliar después sin rehacer el acceso a datos); no hay administrador de plataforma; la autoaprobación se permite al único revisor **o** a los 7 días sin decisión; sesión con cookie `HttpOnly` y protección CSRF, con el token en `localStorage` como alternativa aceptada si el coste se descontrola; aislamiento con repositorios que exigen el equipo y un test que **falla** si existe una ruta sin registrar.
-- **Ajuste humano:** el autor exigió que ninguna petición quedara bloqueada y pidió el coste real antes de aceptar la opción más segura.
-
-### **2.6. Tests**
-
-**Prompt 1:** _Pendiente: no hay un prompt específico de tests en esta fase._
-
----
-
-## 3. Modelo de datos
-
-**Prompt 1: adaptar la herramienta a cada sector**
-
-> Lo de Jira me parece bien, después del mvp se podrían añadir más herramientas. También está la opción de que se pueda "adaptar" la herramienta al sector para que haga preguntas concretas de ese sector , así en [… omitido por privacidad] y en otro de un erp podría preguntar por otra cosa
-
-- **Resultado:** idea de reglas con forma de datos (cada regla define su campo y un conjunto cerrado de comprobaciones), con la personalización por equipo y los paquetes sectoriales fuera del MVP.
-- **Ajuste humano:** el autor propuso una ampliación de producto que cambió el modelo de datos, y se aplicó la regla de cimientos para decidir qué entraba.
-
-**Prompt 2: repaso de huecos antes de implementar**
-
-> he subido el modelo, dale un último repaso al documento para ver si está todo blindado o si hay algo que se haya podido quedar suelto y que nos pueda suponer problemas a la hora de la implementación
-
-- **Resultado:** el asistente leyó el documento entero y encontró huecos reales: una persona solo podía estar en un equipo (se pasó a una relación con membresía), contradicciones entre la inmutabilidad del historial y datos que se rellenaban después, estados incompletos, reglas que no cabían en «un campo, una comprobación», y una salida que no funcionaba sin IA. Se corrigieron en la versión 0.5.
-- **Ajuste humano:** el autor creía haber cambiado de Sonnet a Opus para esta revisión, pero la transcripción indica que el modelo siguió siendo Sonnet. La revisión con Opus se hizo después, en una sesión de terminal (sección 9).
-
-**Prompt 3: formularios dinámicos**
-
-> modifica el documento para añadir esta información pero vamos con la opción de que los formularios sean dinámicos, solo en el caso que tengamos que hacerlos estáticos tendríamos que implementar el test. Modifica el documento para dejar constancia de esto ya que tenemos la respuesta, pero manteniendo como opción primaria que los formularios sean dinámicos
-
-- **Resultado:** los formularios se dibujan desde las definiciones de reglas; solo si el coste se descontrola se pasa a formularios fijos, y entonces se añade un test de coherencia entre campos y definiciones.
-- **Ajuste humano:** el autor fijó la opción primaria y la alternativa, para que el modelo de datos quedara estable en cualquiera de los dos casos.
-
----
-
-## 4. Especificación de la API
-
-**Prompt 1:** _Pendiente: se completará al redactar esta sección._
-
----
-
-## 5. Historias de usuario
-
-**Contexto.** El documento de producto describía Umbral con 36 requisitos funcionales y no tenía historias de usuario escritas. El 19 de octubre el autor pasó a la sesión de escritorio (Claude Code, `claude-opus-5-5`) una lección nueva del máster sobre el proyecto final y le pidió comprobar si algo chocaba con lo previsto. Entre otros puntos, la IA señaló que la lección recomienda planificar entre 3 y 5 historias imprescindibles y 1 o 2 deseables, y que el documento no tenía esa priorización. Los prompts de esta sección salen de ahí. Se han copiado de la transcripción de esa sesión.
-
-**Prompt 1: cuántas historias hay y cuáles son imprescindibles** (Claude Code, app de escritorio, Opus 5.5)
-
-> una pregunta respecto a esto, cuántas historias tiene umbral? y cuáles serían las 5 historias imprescindibles?
-
-- **Resultado:** la IA explicó que no había historias, sino 36 requisitos, 19 escenarios Given/When/Then y tres historias propuestas para el README que no cubrían las cuentas. Agrupó los requisitos en cinco historias imprescindibles (equipo e invitaciones, registrar una petición y ver qué le falta, completarla y enviarla, revisar y decidir, y exportar) y dos deseables (la IA en modo autor y en modo revisor). Indicó qué requisitos cumplía cada una y cuáles son transversales. Dejó al autor la decisión de si la IA era imprescindible.
-
-**Prompt 2: dónde deben vivir las historias** (Claude Code, app de escritorio, Opus 5.5)
-
-> pero entonces no deberíamos meter también las historias en el documento de producto?
-
-- **Resultado:** la IA recomendó incluirlas en el documento de producto, la fuente de verdad que leerán los agentes, para que el README no tuviera una versión propia de las historias. Propuso hacerlo en una versión 1.3 solo aditiva y agrupar en ella las otras decisiones pendientes de la lección, para descongelar el documento una sola vez.
-
-**Prompt 3: decisiones del autor** (Claude Code, app de escritorio, Opus 5.5)
-
-> me valen las 5 historias, con la IA como deseable por si directamente vamos mal y tenemos que cortar toda esa parte no estar comprometidos
->
-> respecto a los otros puntos. Punto 1: yo haría la medición en el periodo de la entrega 1 aunque no lo entreguemos en ese momento, creo que es importante tener esa medición temprano para tomar decisiones. Dime qué te parece hacerlo así antes de escribirlo. Punto 3: dime cuál es la decisión, que no me acuerdo de qué iba ese punto
-
-- **Resultado:** el «punto 1» era que la lección define la Entrega 1 como solo documentación, mientras que el plan versionaba en esa rama el script de medición de la IA. El «punto 3» era que el README final debe incluir credenciales de prueba para el evaluador. Para el punto 1, la IA propuso una rama aparte (`spike/medicion-ia`) que no se fusiona con la de la Entrega 1. Para el punto 3, propuso datos de demostración activados por variable de entorno. Con las decisiones del autor escribió la versión 1.3:
-  - las historias en la sección 5;
-  - el paso (7) del orden de recorte, que quita toda la IA;
-  - la medición en la rama aparte;
-  - los datos de demostración en la oleada 1;
-  - las reglas correspondientes en `CLAUDE.md`.
-
-  La IA comprobó que los 36 requisitos quedaban asignados y que los escenarios citados existían.
-- **Ajuste humano:** el autor decidió que la IA del producto fuera deseable y no imprescindible, para poder recortarla entera si el plan se tuerce. También mantuvo la medición durante el periodo de la Entrega 1, aunque no se entregue entonces, porque quería datos pronto para decidir. Después pidió a la sesión de terminal (Claude Code, `claude-opus-5-5`) una revisión a fondo de la versión 1.3. Encontró cuatro detalles menores en lo que había escrito la sesión de escritorio:
-  - los datos de demostración no decían cómo se crean;
-  - ninguna prueba comprobaba que no se cargan por defecto;
-  - no estaba claro con qué usuarios se recorre cada flujo ni desde qué entrega van las credenciales en el README;
-  - la lista de lo que desaparece con el paso (7) estaba incompleta.
-
-  El autor decidió que las credenciales de prueba aparezcan en el README desde la Entrega 2 y que los resultados de la medición vayan en el apartado de tests. También pidió a la terminal que el recorte de la IA se planteara en el punto de control del 19 de enero. Al verificarlo, la sesión de escritorio señaló que así no se podría recortar antes aunque la medición de diciembre saliera mal, lo que iba contra el propósito de medir pronto. El autor lo corrigió: el recorte se plantea en ese punto de control o antes. Por último, la terminal señaló que faltaba definir cuándo «la IA no compensa». Quedó como cuestión abierta (la 24), con el criterio que se fijará antes de medir. También se añadió que, en ese caso, la IA se recorta directamente, sin pasar antes por los demás recortes.
-
----
-
-## 6. Tickets de trabajo
-
-**Prompt 1:** _Pendiente: se completará al redactar esta sección._
-
----
-
-## 7. Pull requests
-
-**Prompt 1:** _Pendiente: no habrá pull requests de backend, frontend y base de datos hasta la entrega final._
-
----
-
-## 8. Prompts transversales: preparación del repositorio y del flujo de trabajo
-
-**Prompt 1: delimitar lo que pide la entrega**
-
-> pero para la entrega de diciembre solo pide lo siguiente:
->
-> 1. Documentación técnica: Ficha del proyecto, descripción, arquitectura, modelo de datos, historias de usuario, tickets de trabajo
->
-> No parece que haya que entregar por ejemplo nada del pungto 1.3 como dices
-
-- **Resultado:** el asistente reconoció que había tratado la plantilla del README como lista obligatoria, cuando el enunciado era más corto. Se reclasificaron las piezas en «obligatorias» y «dudosas» (sección 16.2 del documento de producto) y se decidió dejar el apartado 1.3 con una nota y el flujo de pantallas en texto.
-- **Ajuste humano:** corrección del autor sobre una exigencia que el asistente había puesto de más.
-
-**Prompt 2: reglas de trabajo del agente**
-
-> decide tu las 3 cuestiones y escribe el calude.md
-
-- **Resultado:** el asistente tomó tres decisiones (escribir directamente en los entregables, dejar el registro de prompts fuera de git, mantener la regla de informar al terminar) y creó `CLAUDE.md`, con la fase actual (solo documentación), las reglas de git (solo lectura), el idioma y el registro de prompts.
-- **Ajuste humano:** el autor delegó las decisiones, que antes había revisado en un borrador.
-
-**Prompt 3: registro automático de prompts**
-
-Dos mensajes consecutivos del autor:
-
-> sí, seguimos con el hook
-
-> escríbelo tú
-
-- **Resultado:** tras consultar la documentación oficial de hooks (el campo `prompt` y el hecho de que la salida estándar llega al modelo), se creó un script que añade cada prompt a `.claude/prompt-log.md`, se probó con seis casos en un directorio temporal y se verificó después disparado por Claude Code. El registro queda ignorado por git.
-- **Ajuste humano:** el autor aprobó el diseño antes de escribir los archivos y comprobó él mismo que el hook registraba un prompt real.
-
----
-
-## 9. Revisión crítica con otro modelo y aplicación de los cambios
+La descripción de alto nivel del proyecto es el documento de producto, y los prompts de este apartado son los de su revisión crítica y su congelación. La estructura de ficheros se redactó junto con el README, sin prompt propio.
 
 Esta fase se hizo en una **sesión de Claude Code en terminal con `claude-opus-5-5`**, abierta dentro del repositorio (por eso se aplicaron `CLAUDE.md` y el hook de registro). Los dos primeros prompts **los redactó Claude en la sesión de escritorio** (Sonnet 5.5) a petición del autor, que los revisó, añadió sus decisiones y los lanzó en la sesión de Opus. El tercero es del propio autor. Se han quitado de los textos las etiquetas de «contenido pegado» que añade la herramienta.
 
@@ -334,22 +198,276 @@ Esta fase se hizo en una **sesión de Claude Code en terminal con `claude-opus-5
 - **Resultado:** la sesión encontró un error que ella misma había introducido en la versión 1.1 (el token CSRF se guardaba solo como hash, así que no se podía volver a entregar al recargar la página) y dos detalles menores. Tras corregirlos, una revisión más encontró cinco detalles menores, también aplicados. El documento quedó congelado en la versión 1.1.
 - **Ajuste humano:** el autor repitió la revisión precisamente porque la IA había introducido un error al aplicar los cambios, y aceptó congelar el documento para no entrar en un bucle de revisiones.
 
+### **2.4. Infraestructura y despliegue**
+
+**Prompt 1: corrección con evidencia**
+
+**Contexto.** El autor había preguntado si el MVP no podía ser todo en local. El asistente contrastó el enunciado, que lista «despliegue» en la entrega final sin definirlo, y adoptó una lectura prudente: un despliegue real se esperaba. Este prompt corrige esa lectura.
+
+> no, antes de seguir terminemos de aclarar esto, yo te digo cuando quiero seguir. la entrega final no tiene que estar en una url pública, eso te lo puedo asegurar. Lo que si tiene que tener la entrega final es la forma de correr el proyecto en local. Si te fijas en el proyecto de ejemplo 1 de los que vienen en la documentación (https://github.com/LIDR-academy-temp/AI4Devs-finalproject-Example1) tiene la instalación para correr backend y frontend en local
+
+- **Resultado:** el asistente comprobó el ejemplo señalado (guía de arranque local y documento de despliegue sin URL pública), adoptó la decisión y rehízo el plan: todo con Docker Compose en local y apartado de despliegue documentado sin ejecutarse.
+- **Ajuste humano:** el autor corrigió una lectura demasiado prudente del enunciado con un dato que conocía y con un precedente verificable.
+
+### **2.5. Seguridad**
+
+**Prompt 1: permisos, sesión y aislamiento**
+
+> 1. un solo equipo por usuario para el mvp, dime el dolor si decidimos ampliarlo después
+> 2. si, el solicitante solo ve sus peticiones, hay usuarios administradores o similar que ven todo?
+> 3. correcto, solo decide si es el único. importante que si solo hay uno la petición no se quede bloqueada eternamente
+> 4. Si, debería ser así. Dime si añade mucha complejidad para el mvp, porque si es así podemos usar tokens en logal storage.
+> 5. Si, es fundamental para garantizar que solo se pueden ver los datos de tu equipo
+
+- **Resultado:** el equipo activo viaja en la sesión (para poder ampliar después sin rehacer el acceso a datos); no hay administrador de plataforma; la autoaprobación se permite al único revisor **o** a los 7 días sin decisión; sesión con cookie `HttpOnly` y protección CSRF, con el token en `localStorage` como alternativa aceptada si el coste se descontrola; aislamiento con repositorios que exigen el equipo y un test que **falla** si existe una ruta sin registrar.
+- **Ajuste humano:** el autor exigió que ninguna petición quedara bloqueada y pidió el coste real antes de aceptar la opción más segura.
+
+**Prompt 2: revisión de un compañero** (Claude Code, app de escritorio, Opus 5.5)
+
+> le he pasado a un compañero el documento para que lo revise con su asistente y me ha pasado esto respecto si el documento cierra o hay puntos abiertos. Te lo paso para que me des tu opinión, no cambies nada todavía, solo dime si lo que dice tiene sentido y si cambiarías algo de lo que tenemos:
+>
+> [… omitido por extensión: la revisión del asistente del compañero, con cuatro puntos]
+
+- **Resultado:** la IA contrastó los cuatro puntos con el documento. Dos eran huecos reales:
+  - una carrera entre retirar, añadir una aclaración y reenviar sin versión nueva;
+  - los códigos de error sin definir de una ruta.
+
+  Los otros dos ya estaban resueltos o implícitos. Para la carrera propuso una solución más simple que la del compañero: que la decisión del revisor incluya la fecha del envío que vio, en vez de contar o resumir las aclaraciones. Con eso se escribió la versión 1.6, que incluye una regla general de 403 por el rol y 409 por el estado.
+- **Ajuste humano:** el autor buscó una revisión fuera de su propio flujo y pidió opinión antes de cambiar nada.
+
+**Prompt 3: quitar la protección CSRF antes de empezar** (Claude Code, app de escritorio, Opus 5.5)
+
+> espera, una cosa antes. me preocupa bastante que la autenticación con CSRF nos pueda causar una desviación en la planificación que ya va muy justa de horas. Le he preguntado si cree que sería mejor dejar la autenticación con CSRF directamente fuera en vez de tener la salvaguarda de quitarla si vamos mal. Esto es lo que me ha dicho, dime qué opinas tu al respecto:
+>
+> [… omitido por extensión: la respuesta del otro asistente, a favor de adoptar ya el token en la cabecera `Authorization`]
+
+- **Resultado:** la IA estuvo de acuerdo con la conclusión, pero corrigió tres exageraciones:
+  - sí se pierde una garantía: con `localStorage`, un script malicioso puede leer el token, cosa que la cookie `HttpOnly` impide;
+  - el proxy de entrada no desaparece, porque sigue haciendo falta para `X-Forwarded-For` y para evitar CORS;
+  - la ruta `GET /auth/yo` sigue siendo necesaria.
+
+  Estimó el ahorro real en una a tres horas. En la versión 1.7 la sesión pasó a usar el token en la cabecera `Authorization`, sin cookie ni CSRF. El riesgo de XSS quedó descrito como riesgo aceptado, con sus mitigaciones.
+- **Ajuste humano:** el autor detectó el riesgo para la planificación. Decidió adoptar la alternativa antes de empezar, en lugar de implementar la protección y quitarla si iba mal, que habría supuesto pagar las dos cosas.
+
+### **2.6. Tests**
+
+Esta sección recoge la **medición de la IA**, hecha durante la Entrega 1 en la rama `spike/medicion-ia`. Antes de medir, el autor fijó el criterio de decisión: cero cifras o fechas inventadas, al menos un 70 % de aciertos, ninguna llamada por encima de 60 s y un coste medio de 5 céntimos de dólar como máximo.
+
+**Prompt 1: valores esperados de los casos de evaluación** (Claude Code, app de escritorio, Opus 5.5)
+
+> vamos con los valores que necesitas que decida:
+>
+> E1, continua = SI: lo doy como dato porque aunque esté en presente se deduce que pasa durante varios días.
+> E1, comparativa = vacío: totalmente de acuerdo, eso no es una comparativa porque no dice cuánto baja
+> 2, tiene_metrica = SI: correcto, esos usuarios que recuperen la contraseña se pueden medir
+> C6, comportamiento_deseado = vacío: eso es de los grandes problemas que hay siempre, "habría que mejorarlo" no dice nada y no debería parafrasearse como que sea más rápido, eso es una invención
+
+- **Resultado:** la IA había redactado seis casos ficticios, con trampas a propósito: fechas relativas, un número que no es una métrica y una petición casi vacía. También había marcado los valores esperados dudosos para que los decidiera el autor. Con estas respuestas quedó cerrado el patrón con el que se juzga a la IA.
+- **Ajuste humano:** los valores esperados son criterio de producto, y los fijó el autor. El del caso C6 recoge su experiencia: convertir «habría que mejorarlo» en «que sea más rápido» es justo la invención que Umbral debe evitar.
+
+**Prompt 2: el script de medición** (Claude Code, terminal, Opus 5.5)
+
+El prompt lo redactó la sesión de escritorio a petición del autor, que lo revisó y lo lanzó en la terminal.
+
+> Vamos a escribir el script desechable de medición de la IA de Umbral. Lee antes CLAUDE.md y, de docs/producto.md, las secciones 6.2, 6.3, 6.5, 6.9, 7.3, 7.5 y 12.2: ahí están los campos, las comprobaciones, el contrato de la IA y el criterio de decisión.
+>
+> CONDICIONES
+> - Comprueba primero que la rama actual es spike/medicion-ia. Si no lo es, para y avísame.
+> - Todo va dentro de scripts/spike/, con su propio package.json. No crees nada en la raíz ni empieces el monorepo de la aplicación.
+> - TypeScript ejecutado con tsx y el SDK oficial de Anthropic para TypeScript. Antes de escribir código, consulta la documentación oficial actual del SDK y de la API para la salida estructurada con esquema, el parámetro de esfuerzo, la lista de modelos disponibles y los precios. No lo des por sabido de memoria; si algo no está claro, pregúntame.
+> - La clave se lee solo de la variable de entorno ANTHROPIC_API_KEY. Si no está definida, el script termina con un mensaje claro. Nunca la escribas en ningún archivo, ni de ejemplo con aspecto real.
+> - No ejecutes llamadas reales a la API: las hago yo. Puedes probar el script en seco (ver más abajo).
+> - No hagas commits ni cambies de rama.
+>
+> QUÉ DEBE HACER EL SCRIPT
+> 1. Leer los casos de scripts/spike/casos.json (lo creas tú con los datos de abajo).
+> 2. Por cada configuración (modelo y esfuerzo) y cada caso, llamar 3 veces a la IA en modo autor, según el contrato de 7.5:
+>    - Entrada: tipo, título, texto en bruto delimitado como dato no confiable, definiciones de los campos del tipo (clave, etiqueta, comprobación y opciones), valores actuales (vacíos), reglas que no se cumplen (todas, porque no hay campos) y fecha de referencia 2026-11-18 en Europe/Madrid.
+>    - Salida: solo el objeto de campos del modo autor, con salida estructurada. El esquema es un objeto fijo por tipo, generado desde las definiciones, con todas las propiedades opcionales, OPCION como enumeración y additionalProperties: false.
+>    - Instrucciones al modelo (redáctalas tú y enséñamelas antes de dar el script por terminado): proponer solo lo que el texto dice o se deduce de forma evidente; si un dato no está, dejar el campo vacío; no convertir fechas relativas («anteayer», «la semana pasada») en fechas absolutas; no inventar cifras; no rellenar con «se desconoce»; parafrasear está permitido; fechas en AAAA-MM-DD.
+>    - Espera máxima de 60 s por llamada con los reintentos incluidos (0 o 1 reintento) y max_tokens en torno a 8.000 (6.9).
+> 3. Configuraciones: lista los modelos disponibles con la API y propónme al menos uno grande y uno más barato, con los niveles de esfuerzo que admita cada uno. Las configuraciones van en un archivo de configuración, no en el código, y no las ejecutes hasta que yo las apruebe.
+> 4. Puntuar cada respuesta con la métrica de 12.2:
+>    - OPCION y FECHA_ABSOLUTA: acierto si coincide exactamente con el esperado.
+>    - TEXTO, CIFRA y ENLACE: acierto si la propuesta cumple su comprobación (6.5) cuando el esperado no está vacío.
+>    - Esperado vacío (también los campos que no aplican): acierto si la IA lo deja vacío; cualquier valor es fallo.
+>    - Esperado no vacío y la IA lo deja vacío: fallo.
+>    - Invención: esperado vacío en un campo CIFRA o FECHA_ABSOLUTA y la IA propone un valor.
+>    - Una respuesta inválida o que no llega a tiempo cuenta como fallo en todos sus campos, y se registra aparte.
+> 5. Coste: tokens de entrada y salida de cada llamada por el precio del modelo. Los precios van en scripts/spike/precios.json con la fuente y la fecha de consulta, sacados de la página oficial de precios de Anthropic. Enséñamelos para que los compruebe.
+> 6. Protección de gasto: antes de cada llamada, si el coste estimado acumulado supera 3 USD, el script para y lo dice. Tengo un límite de 5 USD en la cuenta.
+> 7. Resultados en scripts/spike/resultados/<fecha y hora>/:
+>    - un JSON con cada llamada: configuración, caso, ejecución, respuesta, aciertos por campo, tokens, tiempo y coste;
+>    - un informe.md con, por configuración: porcentaje de aciertos, número de invenciones (con caso y campo), tiempo máximo y medio, coste medio por llamada, respuestas inválidas y si cumple cada condición del criterio de 12.2 y el criterio completo. Al final, la configuración elegida (la más barata que cumpla) o «ninguna cumple».
+> 8. Un modo en seco (--seco) que sustituya la llamada por respuestas simuladas, para probar la puntuación y el informe sin gastar. Usa ese modo para comprobar que la puntuación da lo esperado: una respuesta igual a los valores esperados debe dar 100 % y cero invenciones, y otra con una cifra inventada en C4 debe dar una invención.
+> 9. Un README.md breve en scripts/spike/ con cómo ejecutarlo (instalar, definir la variable en la propia shell, modo en seco y modo real).
+>
+> CASOS (crea casos.json con exactamente estos datos; «vacío» = cadena vacía o ausente en el esperado)
+>
+> [… omitido por extensión: los seis casos (E1, C3, C4, E2, C5 y C6), cada uno con su tipo, título, texto y el valor esperado de cada campo]
+>
+> AL TERMINAR
+> Infórmame de qué archivos has creado, qué has probado en seco y con qué resultado, qué no has podido comprobar, y enséñame tres cosas para aprobarlas antes de la ejecución real: las instrucciones al modelo, las configuraciones propuestas y los precios con su fuente.
+
+- **Resultado:** la terminal escribió el script en TypeScript con el SDK de Anthropic, con salida estructurada y un modo en seco que comprueba la puntuación sin gastar. Consultó la documentación de la API con la skill `claude-api` y propuso seis configuraciones de Opus, Sonnet y Haiku. No hizo ninguna llamada real.
+- **Ajuste humano:** el autor creó la cuenta y la clave de la API, fijó un límite de gasto de 5 USD y ejecutó él mismo las llamadas reales, con la clave solo en su propia shell.
+
+**Prompt 3: corrección antes de medir** (Claude Code, terminal, Opus 5.5)
+
+El prompt lo redactó la sesión de escritorio tras revisar el informe de la terminal, y el autor lo lanzó.
+
+> Revisado. Aplica dos cambios antes de la ejecución real:
+>
+> 1. Las instrucciones al modelo no deben contener las expresiones ni las fechas de los casos de evaluación: «anteayer», «la semana pasada» y «03/11/2026» aparecen en E1, C4 y C3 e inflarían los resultados. Sustitúyelas por ejemplos que no estén en casos.json (por ejemplo «ayer», «hace unos días», «el mes pasado» y otra fecha cualquiera). Cambia la versión de las instrucciones a spike-autor-2 y comprueba con una búsqueda que ninguna frase de los textos de los casos aparece en src/prompt.ts.
+>
+> 2. Pide la salida completa del modo autor según 7.5: campos, preguntas, título y coherencia, con additionalProperties: false en todos los objetos. Puntúa solo los campos, como hasta ahora, pero registra los tokens, el tiempo y el coste de la llamada completa, que es lo que mide la condición (3). Anota en el informe que el coste corresponde a la llamada completa del modo autor.
+>
+> De acuerdo con tus decisiones 1, 3, 4, 5 y 6. Marca las seis configuraciones como aprobadas. Repite npm run tipos y npm run comprobar, y dime el resultado. No ejecutes llamadas reales ni hagas commits.
+
+- **Resultado:** al revisar el informe, la sesión de escritorio encontró dos problemas:
+  - las instrucciones al modelo usaban como ejemplos las mismas expresiones y la misma fecha que los casos de evaluación, lo que habría inflado los resultados;
+  - el script medía solo los campos, cuando la llamada real del producto también pide preguntas, título y aviso de coherencia, así que el coste y el tiempo habrían salido más bajos que en el producto.
+
+  La terminal corrigió los dos y añadió una prueba fija contra la fuga de ejemplos.
+
+  Las cinco configuraciones medidas cumplieron el criterio, con cero invenciones, por un gasto total de unos 0,66 USD. El criterio elegía la más barata, Haiku con esfuerzo bajo. Pero la sesión de escritorio revisó a mano lo que el criterio no puntuaba y vio que Haiku no detectaba la contradicción del ejemplo del botón y repetía preguntas que ya hacen las reglas.
+- **Ajuste humano:** el autor eligió Sonnet con esfuerzo bajo con un prompt de una línea: «B, documéntalo como desviación y escribe tú la versión 1.5». Quedó registrado en el documento como desviación posterior a ver los resultados, junto con una condición nueva sobre la coherencia para las próximas mediciones.
+
 ---
 
-## 10. Revisión humana externa
+### 3. Modelo de Datos
 
-Esta revisión **no es un prompt**: la hizo una persona del equipo del autor, su *tech lead*, el 19 de octubre de 2026, sobre la versión 1.1 del documento de producto. Usó sus propias herramientas, que no se documentan aquí; por eso no hay prompts suyos. Se incluye porque es el ajuste humano de más peso de esta fase.
+**Prompt 1: adaptar la herramienta a cada sector**
 
-**Qué dijo, en resumen**
-- **Valoración general:** diseño sólido y riguroso (reglas deterministas, una IA que solo asiste, reglas como datos, concurrencia tratada en serio y trazabilidad entre requisitos y pruebas).
-- **Lo que sobra:** demasiada especificación de nivel de producción para un MVP de 30 horas, con el riesgo de gastar las horas en blindaje y documentación en lugar de en código que se vea. Recomendó aplicar el orden de recorte desde el principio, no como plan B.
-- **Lo que falta:** escenarios Given/When/Then, un ejemplo trabajado de principio a fin, un glosario y una tabla única de errores. Señaló lo irónico de que faltaran criterios de aceptación en un producto cuyo propósito es precisamente ese.
+> Lo de Jira me parece bien, después del mvp se podrían añadir más herramientas. También está la opción de que se pueda "adaptar" la herramienta al sector para que haga preguntas concretas de ese sector , así en [… omitido por privacidad] y en otro de un erp podría preguntar por otra cosa
 
-**Qué aportó:** una versión del documento con esas cuatro piezas añadidas y un orden de construcción para implementar con IA, sin modificar el resto.
+- **Resultado:** idea de reglas con forma de datos (cada regla define su campo y un conjunto cerrado de comprobaciones), con la personalización por equipo y los paquetes sectoriales fuera del MVP.
+- **Ajuste humano:** el autor propuso una ampliación de producto que cambió el modelo de datos, y se aplicó la regla de cimientos para decidir qué entraba.
 
-**Cómo se procesó**
-1. **Claude Code, app de escritorio (`claude-opus-5-5`)** comparó su versión con la 1.1 (solo añadía contenido) y contrastó las piezas nuevas con el resto del documento. Compartió el diagnóstico de lo que faltaba y, en parte, el de lo que sobraba: precisar no cuesta horas, implementarlo todo sí. Encontró ocho errores en las piezas nuevas; entre ellos, que el texto exportado del ejemplo no era el que produce la plantilla, lo que destapó un problema real del diseño (cuestión 23 del documento).
-2. El autor tomó tres decisiones (códigos de error 401, 403, 422 y 429; precedencia de `UNICO_REVISOR` en la autodecisión; construcción en dos oleadas) y la sesión de escritorio escribió la versión 1.2 con un script de sustituciones exactas.
-3. **Claude Code, terminal (`claude-opus-5-5`)** analizó la versión 1.2 y encontró siete puntos más. Entre ellos, un riesgo de seguridad en el orden de las oleadas (limitar los intentos de inicio de sesión sin la dirección real del cliente habría bloqueado a todos los usuarios a la vez) y un criterio de aceptación propuesto por la IA que tomaba una decisión de producto que nadie había pedido. La propia sesión de terminal los aplicó con las decisiones del autor (seguridad del inicio de sesión en la primera oleada, mensajes de error genéricos y el revisor corrige ese criterio en el ejemplo).
+**Prompt 2: repaso de huecos antes de implementar**
 
-**Ajuste humano:** el autor pidió una revisión a una persona con criterio técnico sobre un documento que ya había pasado varias revisiones con IA, e incorporó sus aportaciones como excepción a la congelación del documento. El resultado es la versión 1.2.
+> he subido el modelo, dale un último repaso al documento para ver si está todo blindado o si hay algo que se haya podido quedar suelto y que nos pueda suponer problemas a la hora de la implementación
+
+- **Resultado:** el asistente leyó el documento entero y encontró huecos reales: una persona solo podía estar en un equipo (se pasó a una relación con membresía), contradicciones entre la inmutabilidad del historial y datos que se rellenaban después, estados incompletos, reglas que no cabían en «un campo, una comprobación», y una salida que no funcionaba sin IA. Se corrigieron en la versión 0.5.
+- **Ajuste humano:** el autor creía haber cambiado de Sonnet a Opus para esta revisión, pero la transcripción indica que el modelo siguió siendo Sonnet. La revisión con Opus se hizo después, en una sesión de terminal (sección 2.3).
+
+**Prompt 3: formularios dinámicos**
+
+> modifica el documento para añadir esta información pero vamos con la opción de que los formularios sean dinámicos, solo en el caso que tengamos que hacerlos estáticos tendríamos que implementar el test. Modifica el documento para dejar constancia de esto ya que tenemos la respuesta, pero manteniendo como opción primaria que los formularios sean dinámicos
+
+- **Resultado:** los formularios se dibujan desde las definiciones de reglas; solo si el coste se descontrola se pasa a formularios fijos, y entonces se añade un test de coherencia entre campos y definiciones.
+- **Ajuste humano:** el autor fijó la opción primaria y la alternativa, para que el modelo de datos quedara estable en cualquiera de los dos casos.
+
+---
+
+### 4. Especificación de la API
+
+**Prompt 1: los ejemplos de error eran todos iguales** (Claude Code, app de escritorio, Opus 5.5)
+
+> en todos los ejemplos de todos los errores de los 3 endpoints aparece el mismo código y el mismo mensaje, es correcto o debería ser diferente por cada error o al menos genérico? Esto es lo que se muestra:
+>
+> ```json
+>   "codigo": "VERSION_SUPERADA",
+>   "mensaje": "Hay una versión más reciente de esta petición.",
+> ```
+
+- **Resultado:** la IA reconoció el fallo. Todos los códigos de error apuntaban a una única respuesta compartida cuyo ejemplo era el de un conflicto de versión, así que un visor de OpenAPI mostraba ese mensaje también para un 401 o un 404. Lo corrigió:
+  - una respuesta por código de estado, con sus propios ejemplos;
+  - un campo `codigo` con siete valores cerrados para que el frontend pueda reaccionar a cada uno;
+  - mensajes genéricos a propósito en el 401 y el 404, para no revelar si una petición existe en otro equipo.
+- **Ajuste humano:** el autor detectó el error al revisar la especificación tal como se ve renderizada, algo que la comprobación mecánica de la IA (YAML válido y referencias resueltas) no había detectado.
+
+**Prompt 2: valoración de una revisión externa** (Claude Code, app de escritorio, Opus 5.5)
+
+**Contexto.** Uno de los cuatro puntos de esa revisión se refería a los contratos del resto de rutas de la API, que no están en la especificación de esta sección.
+
+> he hecho una revisión externa y me ha salido esto, dime si alguna es cierta y si hay que modificar algo:
+>
+> [… omitido por extensión: cuatro puntos sobre la sesión en el README, los contratos del resto de rutas de la API, las preguntas y severidades de las reglas, y el cálculo del tiempo de espera]
+
+- **Resultado:** la IA contrastó cada punto con el documento:
+  - **Sesión en el README:** cierto a medias. Se retocó una frase del README.
+  - **Contratos del resto de rutas:** cierto, pero prematuro. Se dejó como primera tarea de la Entrega 2.
+  - **Textos de las preguntas de las reglas:** un hueco real. El documento no los tiene, y son las preguntas que hoy hace el autor a mano.
+  - **Tiempo de espera:** una aclaración menor.
+- **Ajuste humano:** el autor decidió el momento de cada cambio. Las preguntas de las reglas las validará él antes de que se programe el motor, porque son el corazón del producto y no deben salir de un agente.
+
+---
+
+### 5. Historias de Usuario
+
+**Contexto.** El documento de producto describía Umbral con 36 requisitos funcionales y no tenía historias de usuario escritas. El 19 de octubre el autor pasó a la sesión de escritorio (Claude Code, `claude-opus-5-5`) una lección nueva del máster sobre el proyecto final y le pidió comprobar si algo chocaba con lo previsto. Entre otros puntos, la IA señaló que la lección recomienda planificar entre 3 y 5 historias imprescindibles y 1 o 2 deseables, y que el documento no tenía esa priorización. Los prompts de esta sección salen de ahí. Se han copiado de la transcripción de esa sesión.
+
+**Prompt 1: cuántas historias hay y cuáles son imprescindibles** (Claude Code, app de escritorio, Opus 5.5)
+
+> una pregunta respecto a esto, cuántas historias tiene umbral? y cuáles serían las 5 historias imprescindibles?
+
+- **Resultado:** la IA explicó que no había historias, sino 36 requisitos, 19 escenarios Given/When/Then y tres historias propuestas para el README que no cubrían las cuentas. Agrupó los requisitos en cinco historias imprescindibles (equipo e invitaciones, registrar una petición y ver qué le falta, completarla y enviarla, revisar y decidir, y exportar) y dos deseables (la IA en modo autor y en modo revisor). Indicó qué requisitos cumplía cada una y cuáles son transversales. Dejó al autor la decisión de si la IA era imprescindible.
+
+**Prompt 2: dónde deben vivir las historias** (Claude Code, app de escritorio, Opus 5.5)
+
+> pero entonces no deberíamos meter también las historias en el documento de producto?
+
+- **Resultado:** la IA recomendó incluirlas en el documento de producto, la fuente de verdad que leerán los agentes, para que el README no tuviera una versión propia de las historias. Propuso hacerlo en una versión 1.3 solo aditiva y agrupar en ella las otras decisiones pendientes de la lección, para descongelar el documento una sola vez.
+
+**Prompt 3: decisiones del autor** (Claude Code, app de escritorio, Opus 5.5)
+
+> me valen las 5 historias, con la IA como deseable por si directamente vamos mal y tenemos que cortar toda esa parte no estar comprometidos
+>
+> respecto a los otros puntos. Punto 1: yo haría la medición en el periodo de la entrega 1 aunque no lo entreguemos en ese momento, creo que es importante tener esa medición temprano para tomar decisiones. Dime qué te parece hacerlo así antes de escribirlo. Punto 3: dime cuál es la decisión, que no me acuerdo de qué iba ese punto
+
+- **Resultado:** el «punto 1» era que la lección define la Entrega 1 como solo documentación, mientras que el plan versionaba en esa rama el script de medición de la IA. El «punto 3» era que el README final debe incluir credenciales de prueba para el evaluador. Para el punto 1, la IA propuso una rama aparte (`spike/medicion-ia`) que no se fusiona con la de la Entrega 1. Para el punto 3, propuso datos de demostración activados por variable de entorno. Con las decisiones del autor escribió la versión 1.3:
+  - las historias en la sección 5;
+  - el paso (7) del orden de recorte, que quita toda la IA;
+  - la medición en la rama aparte;
+  - los datos de demostración en la oleada 1;
+  - las reglas correspondientes en `CLAUDE.md`.
+
+  La IA comprobó que los 36 requisitos quedaban asignados y que los escenarios citados existían.
+- **Ajuste humano:** el autor decidió que la IA del producto fuera deseable y no imprescindible, para poder recortarla entera si el plan se tuerce. También mantuvo la medición durante el periodo de la Entrega 1, aunque no se entregue entonces, porque quería datos pronto para decidir. Después pidió a la sesión de terminal (Claude Code, `claude-opus-5-5`) una revisión a fondo de la versión 1.3. Encontró cuatro detalles menores en lo que había escrito la sesión de escritorio:
+  - los datos de demostración no decían cómo se crean;
+  - ninguna prueba comprobaba que no se cargan por defecto;
+  - no estaba claro con qué usuarios se recorre cada flujo ni desde qué entrega van las credenciales en el README;
+  - la lista de lo que desaparece con el paso (7) estaba incompleta.
+
+  El autor decidió que las credenciales de prueba aparezcan en el README desde la Entrega 2 y que los resultados de la medición vayan en el apartado de tests. También pidió a la terminal que el recorte de la IA se planteara en el punto de control del 19 de enero. Al verificarlo, la sesión de escritorio señaló que así no se podría recortar antes aunque la medición de diciembre saliera mal, lo que iba contra el propósito de medir pronto. El autor lo corrigió: el recorte se plantea en ese punto de control o antes. Por último, la terminal señaló que faltaba definir cuándo «la IA no compensa». Quedó como cuestión abierta (la 24), con el criterio que se fijará antes de medir. También se añadió que, en ese caso, la IA se recorta directamente, sin pasar antes por los demás recortes.
+
+---
+
+### 6. Tickets de Trabajo
+
+**Prompt 1: auditoría de preparación para el desarrollo** (Claude Code, app de escritorio, sesión aparte, Opus 5.5)
+
+**Contexto.** La auditoría evalúa, entre otras cosas, si los criterios de aceptación y la definición de hecho permiten saber cuándo está terminado cada trabajo, que es lo que los tickets de esta sección deben dejar claro. Se hizo en una sesión aparte, con el mismo modelo, el 21 de noviembre.
+
+> Actúa como un **Arquitecto de Software Principal y Auditor de Especificaciones para Desarrollo Agéntico**. Analiza los dos documentos iniciales del proyecto: un `README` (con visión, arquitectura o setup) readme.md y un `Documento de Producto` (PRD / requisitos / alcance) docs/producto.md.
+>
+> El desarrollo de este proyecto será ejecutado **100% por agentes de IA**. Los agentes necesitan instrucciones inequívocas, criterios de aceptación verificables, límites claros de alcance y decisiones técnicas cerradas para no alucinar ni tomar caminos inconsistentes.
+>
+> Tu tarea es realizar un **análisis en profundidad** de ambos documentos con dos objetivos:
+> 1. **Evaluar la calidad documental** (claridad, estructura, precisión, ausencia de relleno o ambigüedad).
+> 2. **Evaluar la preparación para el desarrollo (Readiness)** y determinar si es seguro arrancar ya la implementación o qué debe corregirse antes.
+>
+> ### Reglas de análisis
+> - Sé riguroso, directo y constructivo. No des por hecho nada que no esté explícito.
+> - Distingue entre problemas **bloqueantes** (impiden arrancar con garantías) y **mejoras recomendables** (optimizan el rendimiento del agente).
+> - Cita siempre la sección o idea concreta del documento donde detectes un problema.
+> - **No escribas código de aplicación todavía**; céntrate en la auditoría, los vacíos y las propuestas de mejora.
+>
+> ### Estructura obligatoria de tu respuesta
+>
+> [… omitido por extensión: las cinco partes que debía tener la respuesta (veredicto, notas de calidad del 1 al 10, huecos bloqueantes y no bloqueantes, comprobación de criterios de aceptación y de la definición de hecho, y plan de acción con preguntas de decisión)]
+
+- **Resultado:** el veredicto fue «listo con matices». El motor de reglas, la primera pieza del orden de construcción, puede empezar ya. Antes de llegar a la API y al frontend hay que cerrar estos puntos:
+  - los textos de las preguntas de las reglas, coincidiendo con la revisión anterior;
+  - cómo se guarda una versión;
+  - el contrato del resto de rutas;
+  - varias decisiones técnicas abiertas;
+  - adaptar `CLAUDE.md` a la fase de desarrollo.
+- **Ajuste humano:** el autor fijó el rol, las reglas y la estructura de la respuesta para obtener un veredicto claro y separar lo que bloquea de lo que solo mejora. Los puntos bloqueantes quedan pendientes para el inicio de la Entrega 2.
+
+---
+
+### 7. Pull Requests
+
+**Prompt 1:** _Pendiente: no habrá pull requests de backend, frontend y base de datos hasta la entrega final._
