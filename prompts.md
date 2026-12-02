@@ -193,7 +193,7 @@ Esta fase se hizo en una **sesión de Claude Code en terminal con `claude-opus-5
 
 - **Contexto:** un prompt anterior, también redactado por Claude, había pedido a la sesión que no editara hasta recibir estas respuestas. La sesión respondió con siete puntos y dos detalles donde las propuestas chocaban con el documento; este mensaje los resuelve.
 - **Resultado:** el documento se reescribió completo en la versión 1.1 y se aplicaron los 22 hallazgos. La sesión avisó además de una consecuencia de diseño: con el primer paso del recorte tal como estaba redactado, la sección de aclaraciones habría quedado siempre vacía. Se corrigió en un mensaje posterior, reordenando el recorte.
-- **Ajuste humano:** el autor aprobó las propuestas por defecto salvo la del presupuesto, para la que decidió un margen de hasta 10 horas con un punto de control, y sustituyó el texto. Decidió también que `scripts/spike/` se versione en el fork.
+- **Ajuste humano:** el autor aprobó las propuestas por defecto salvo la del presupuesto, para la que decidió un margen de hasta 10 horas con un punto de control, y sustituyó el texto. Decidió también que `scripts/spike/` se versione en el repositorio.
 
 **Prompt 3: comprobación final antes de congelar**
 
