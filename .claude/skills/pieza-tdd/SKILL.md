@@ -46,4 +46,4 @@ Tests en verde en CI, ningún test tocado tras el rojo (o disputa documentada), 
 
 Aquí se anota, al cerrar una pieza, cada cosa que falló y la regla que evita repetirla. Una línea por lección, con la pieza y la fecha.
 
-- (vacío)
+- Fase 2, 2026-12-08: un test o script que lee variables del entorno (`GITHUB_STEP_SUMMARY`, `CI`, `TEST_DATABASE_URL`…) pasó en local y falló en el CI. Regla: la prueba fija esas variables ella misma, y se comprueba con la variable puesta y sin ella (por ejemplo `GITHUB_STEP_SUMMARY=/dev/null make …`) antes de dar nada por verde. «Verde en local» no es «verde en CI».
