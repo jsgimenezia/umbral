@@ -1,0 +1,43 @@
+# Registro de horas — Entrega 2
+
+Horas reales por pieza frente a lo estimado en `docs/plan-entrega-2.md`. Se anota al cerrar cada
+pieza. Sirve para los puntos de control del plan: si la desviación acumulada supera el 30 %, se
+replanifica (regla de la sección 15 de `docs/producto.md`).
+
+**Dos cuentas distintas:**
+
+- **Producto:** cuenta para las ~11 h de la Entrega 2 (más el margen del núcleo).
+- **Entorno:** entorno de trabajo y CI; va fuera de las 30 h del proyecto (decisión del autor).
+
+**Referencia:** la Entrega 1 llevó ~8 h reales frente a 9 previstas (−11 %).
+
+## Registro
+
+| Fecha | Pieza | Cuenta | Estimado (h) | Real (h) | Desviación | Nota |
+|---|---|---|---|---|---|---|
+| 2026-12-08 | Fases 0 y 1: repositorio y esqueleto del monorepo | Entorno | 2,25 | 0,5 | −78 % | Commits en `feature/entrega-2-jsg` y `chore/entorno` |
+| 2026-12-08 | Fase 2: guardarraíles y CI (2.1–2.3) | Entorno | 2,75 | 0,5 | −82 % | Horas dedicadas por el autor. Escritura de los ficheros por el agente. Pendiente de la Fase 2: el control negativo del CI en rama desechable y el merge (2.4) |
+
+## Pendiente (estimado del plan)
+
+| Pieza | Cuenta | Estimado (h) |
+|---|---|---|
+| Trazabilidad (2.5) y deriva del OpenAPI (2.6) | Entorno | 2 |
+| P1. Motor de reglas y catálogo | Producto | 1,5 |
+| P2. Modelo de datos (BD-1) | Producto | 1,25 |
+| P3. Cuentas, equipos y sesión | Producto | 2 |
+| P4. Peticiones y versiones (BE-1) | Producto | 1,5 |
+| P4b. Rebanada vertical | Producto | 0,75 |
+| P5. Estados y revisión | Producto | 1,5 |
+| P6. Compositor y exportación (H5, con OpenSpec) | Producto | 0,75 + 0,75–1 |
+| P7. Frontend (FE-1) | Producto | 3,25 |
+| P8. Integración | Producto | 1,5 |
+| P9. IA con proveedor simulado | Producto | 1 |
+| Cierre de la Entrega 2 | Producto | 1,5 |
+
+## Totales
+
+| Cuenta | Estimado (h) | Real hasta hoy (h) |
+|---|---|---|
+| Entorno | ~7 | 1,0 |
+| Producto | ~15 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0 |
