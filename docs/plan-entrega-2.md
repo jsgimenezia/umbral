@@ -30,6 +30,7 @@
 | Revisor con IA | Subagente local con `REVIEW.md` al cerrar cada pieza. En CI, solo en la entrega final si sobran horas |
 | Trazabilidad | Códigos RF/RI/RC en el título de los tests y título exacto del escenario en los tests Given/When/Then. El script falla con códigos o títulos inexistentes y solo informa de lo no cubierto |
 | Proxy de entrada | Caddy |
+| OpenSpec | No se usa en el MVP; solo en H5 (P6) como experimento. Se reconsidera después del MVP ([ADR 0001](adr/0001-openspec-solo-como-experimento-en-h5.md)) |
 
 ## 1. Fase 0 — Preparar el repositorio (~0,75 h, entorno)
 
@@ -104,12 +105,12 @@ Una pieza = una rama, un PR, una o dos sesiones.
 | **P4b. Rebanada vertical** | — | Login, crear petición y ver el panel de reglas, con el proxy de Vite | Manual, documentado como «verificado a mano» | 0,75 |
 | **Punto de control 1** | — | Horas reales P1–P4b frente a lo estimado; si la desviación supera el 30 %, se replanifica | — | — |
 | **P5. Estados y revisión** | — | RF-19 (422/409), RF-20 (403 sobre la propia, único revisor, 7 días con el reloj), RF-21, RF-31, RF-34, RF-36 (`UPDATE` condicionado + `TRANSICION` + `DECISION` en una transacción); orden 404→403→409; `enviada_en` visto | 21.4, 21.5 (dos decisiones simultáneas, una 409), 21.6, 21.7 | 1,5 |
-| **P6. Compositor y exportación** | — | RF-32 con las plantillas de 6.8 como función pura; `GET /salida` y `GET /exportacion` (RF-22) | Unitarios de plantillas; 21.9 | 0,75 |
+| **P6. Compositor y exportación** (H5, **con OpenSpec**) | — | RF-32 con las plantillas de 6.8 como función pura; `GET /salida` y `GET /exportacion` (RF-22). Experimento de OpenSpec ([ADR 0001](adr/0001-openspec-solo-como-experimento-en-h5.md)): instalar la CLI comprobando su versión, `openspec init` solo para Claude Code, revisar lo generado antes del commit; `proposal` y `design` sustituyen al plan; `tasks` empieza por los tests y se mantiene el commit en rojo; `apply`, `verify` y `archive`; valoración al cerrar | Unitarios de plantillas; 21.9 | 0,75 + 0,75–1 |
 | **Punto de control 2** | — | Horas acumuladas frente a 11 h + margen; decidir si P9 entra antes o después de P7 | — | — |
 | **P7. Frontend** | **FE-1 → PR 3** | Pantallas de 10.5: acceso (registro, login, invitado), listado con filtros, nueva petición, **detalle con formulario dibujado desde las definiciones** (un componente por tipo de comprobación) y panel de reglas, historial, revisión con decisión, exportación, invitaciones | 2–3 tests de componente (Vitest + Testing Library) del formulario dinámico; el resto, el E2E | 3,25 |
 | **P8. Integración** | — | Caddy como proxy de entrada con `X-Forwarded-For`; Dockerfiles; Compose completo; **datos de demostración** solo con variable de entorno, por los servicios del dominio, idempotentes; **E2E (a)** con Playwright (`make e2e`) contra la base de pruebas | Los datos de demostración no se cargan sin la variable; E2E (a) en verde | 1,5 |
 | **P9. IA con proveedor simulado** (S1, deseable) | — | Interfaz `ProveedorIA`, simulado determinista, validación con Zod y descarte (RF-14), guardado de la sugerencia, aclaraciones (RF-17), límites contando filas (429). El modo revisor (RF-35) es lo primero que se recorta | 21.2 y 21.8 (límite de la IA) | 1 |
-| **Total de producto** | | | | **~15** |
+| **Total de producto** | | | | **~15** (+0,75–1 del experimento de OpenSpec) |
 
 Si P9 llega, el E2E (a) incluye el paso de pedir sugerencias; si no, se queda sin él y se dice. El adaptador real es de la oleada 2 (código de referencia en `scripts/spike/`).
 
