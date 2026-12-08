@@ -15,3 +15,9 @@ coverage/
 # Resultados de los tests de navegador
 playwright-report/
 test-results/
+
+# Cliente de Prisma generado (make preparar)
+backend/src/generated/
+
+# Registros
+*.log

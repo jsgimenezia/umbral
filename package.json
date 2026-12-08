@@ -1,0 +1,25 @@
+{
+  "name": "umbral",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "compartido",
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24.12 <25"
+  },
+  "scripts": {
+    "build": "npm run build -w compartido && npm run build -w backend && npm run build -w frontend",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3"
+  }
+}

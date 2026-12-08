@@ -23,7 +23,8 @@
 
 | Tema | Decisión |
 |---|---|
-| Runner de tests | Vitest (backend con SWC para los metadatos de decoradores de NestJS). Proyectos `unit` (en paralelo) e `integration` (un fichero cada vez). Si la configuración pasa de ~1 h, Jest solo en el backend |
+| Runner de tests | Vitest 5 (backend desde la Fase 1; frontend cuando lleguen sus tests, en P7). Proyectos `unit` (en paralelo) e `integration` (un fichero cada vez). **Resuelto en la Fase 1:** no hace falta SWC; el CLI de NestJS 12 ya genera Vitest y Vite 8 conserva los metadatos de los decoradores (comprobado con un test que resuelve una dependencia por inyección) |
+| Lint | oxlint en los tres paquetes, con `--deny-warnings` (sin esa opción sale con 0 aunque haya avisos: comprobado con un control negativo). Sustituye a ESLint porque es lo que traen los generadores oficiales de NestJS 12 y de Vite |
 | Comandos destructivos | Vetados al agente (`prisma migrate reset`, `prisma db push --force-reset`, `docker compose down -v`, `DROP`/`TRUNCATE` a mano). Único atajo permitido: `make db-test-reset`, con la URL de la base de pruebas fija |
 | Congelación de tests | A hace un commit solo con los tests en rojo; después, `git diff --stat HEAD` sobre los ficheros de test debe salir vacío. El `pre-commit` avisa (sin bloquear) si se modifica un test ya commiteado |
 | Secretos | Comprobación en `pre-commit` y en CI con el mismo script |
@@ -60,8 +61,8 @@
 | 1.5 | Prisma en `backend/prisma`, `DATABASE_URL` por entorno, `.env.example` (A lo copia a `.env`) | `prisma validate` |
 | 1.6 | `compose.yaml`: `db` (desarrollo, volumen) y `db-test` (tmpfs), ambas en `127.0.0.1`, puertos propios y healthcheck por TCP | `make db-up` espera a «sana» |
 | 1.7 | `Makefile` con ayuda autogenerada: `install`, `db-up`, `db-down`, `db-test-reset`, `migrate`, `test`, `test-unit`, `test-int`, `lint`, `typecheck`, `ci-local`, `hooks` (después: `trazabilidad`, `openapi-check`, `e2e`) | `make help` |
-| 1.8 | Vitest con `unplugin-swc`, proyectos `unit` e `integration` (`globalSetup` con `prisma migrate deploy` en `db-test`). Test mínimo: módulo NestJS que inyecta un servicio + petición Supertest contra `db-test` | **Si en ≤ 1 h no pasa, Jest en el backend.** Se anota la decisión |
-| 1.9 | ESLint + Prettier, `tsc --noEmit` en los tres paquetes | `make lint typecheck` en verde |
+| 1.8 | Vitest (sin SWC: ver decisiones), proyectos `unit` e `integration` (`globalSetup` con `prisma migrate deploy` en `db-test`). Test mínimo: módulo NestJS que inyecta un servicio + petición Supertest contra `db-test` | **Si en ≤ 1 h no pasa, Jest en el backend.** Se anota la decisión |
+| 1.9 | oxlint + Prettier, `tsc --noEmit` en los tres paquetes | `make lint typecheck` en verde |
 
 ## 3. Fase 2 — Guardarraíles y CI (~2,75 h, entorno, + 2 h repartidas)
 
