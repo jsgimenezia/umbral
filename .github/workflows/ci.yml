@@ -1,0 +1,75 @@
+name: CI
+
+# Lo mismo que `make ci-local`, partido en dos trabajos: la parte sin base de datos (ci-calidad)
+# y la de integración (ci-integracion), que aquí usa un servicio PostgreSQL en vez de Docker Compose.
+# Sin secretos: en CI no se llama nunca a la IA real.
+
+on:
+  push:
+    branches: ['feature/**', 'feat/**', 'chore/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: calidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Lint, tipos, unitarios, construcción y secretos
+        run: make ci-calidad VITEST_ARGS="--reporter=default --reporter=json --outputFile=test-results/unitarios.json"
+      - name: Recuento de tests en el resumen
+        if: always()
+        run: scripts/resumen-tests.sh "Unitarios" backend/test-results/unitarios.json
+
+  integracion:
+    name: integracion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          # Contenedor efímero del propio trabajo: las mismas credenciales locales que compose.yaml.
+          POSTGRES_USER: umbral
+          POSTGRES_PASSWORD: umbral
+          POSTGRES_DB: umbral_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U umbral -d umbral_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://umbral:umbral@127.0.0.1:5432/umbral_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Migraciones y tests de integración
+        run: make ci-integracion VITEST_ARGS="--reporter=default --reporter=json --outputFile=test-results/integracion.json"
+      - name: Recuento de tests en el resumen
+        if: always()
+        run: scripts/resumen-tests.sh "Integración" backend/test-results/integracion.json

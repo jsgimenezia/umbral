@@ -7,3 +7,5 @@ backend/src/generated/
 scripts/spike/
 # Documentación escrita a mano: no se reformatea
 *.md
+# Informes que generan los tests
+test-results/

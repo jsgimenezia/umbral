@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Se activa una vez con `make hooks`.
+# 1. Bloquea el commit si lo preparado contiene secretos o datos personales.
+# 2. Avisa, sin bloquear, si se modifica un test que ya estaba en HEAD.
+set -euo pipefail
+
+raiz=$(git rev-parse --show-toplevel)
+
+"$raiz/scripts/secretos.sh" --staged
+
+git diff --cached --name-status | "$raiz/scripts/avisar-tests-tocados.sh"
