@@ -133,10 +133,13 @@ comprobar "no avisa al modificar código que no es un test" 0 aviso 'M\tbackend/
 no_contiene "silencio ante código de producción" 'AVISO'
 
 echo "resumen-tests.sh"
+# En GitHub Actions GITHUB_STEP_SUMMARY existe y la salida iría al resumen de la ejecución:
+# se fija a la salida estándar para que el resultado sea el mismo en local y en CI.
+resumir() { GITHUB_STEP_SUMMARY=/dev/stdout "$resumen" "$@"; }
 printf '{"numTotalTests":7,"numPassedTests":5,"numFailedTests":2,"numPendingTests":0}' >"$trabajo/informe.json"
-comprobar "resume un informe real" 0 "$resumen" "Unitarios" "$trabajo/informe.json"
+comprobar "resume un informe real" 0 resumir "Unitarios" "$trabajo/informe.json"
 contiene "da el recuento de tests" '7 tests, 5 pasan, 2 fallan'
-comprobar "sin informe lo dice y no falla" 0 "$resumen" "Unitarios" "$trabajo/no-existe.json"
+comprobar "sin informe lo dice y no falla" 0 resumir "Unitarios" "$trabajo/no-existe.json"
 contiene "dice que no hay informe" 'sin informe'
 
 echo "ci.yml: acciones fijadas a SHA completo"
