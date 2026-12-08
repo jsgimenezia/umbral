@@ -1,9 +1,9 @@
 # Documento de producto — Umbral: validador y asistente de peticiones
 
 > **Nombre del producto:** Umbral — *Unclear Messages Become Ready, Actionable and Listed*.
-> **Versión:** 1.8.2 (base para empezar a implementar) · **Fecha:** 30 de noviembre de 2026 · **Congelado:** a partir de esta versión solo se cambia como excepción documentada en el historial
+> **Versión:** 1.9 (base para empezar a implementar) · **Fecha:** 8 de diciembre de 2026 · **Congelado:** a partir de esta versión solo se cambia como excepción documentada en el historial
 > **Autor:** Javier (JSG) · **Contexto:** Proyecto final del Máster AI4Devs (LIDR Academy)
-> **Estado:** **cerrados por el autor:** alcance, stack, catálogo de reglas de los dos tipos de petición (códigos, campos y comprobaciones), estados y transiciones, permisos, sesión y aislamiento. **Provisionales:** las severidades de las reglas (6.2 y 6.3), los valores iniciales de 6.9 y la API y el diseño detallado. **Decididos tras medir:** modelo y esfuerzo de la IA, `claude-sonnet-5-5` con esfuerzo `low`, como desviación documentada del criterio (12.2).
+> **Estado:** **cerrados por el autor:** alcance, stack, catálogo de reglas de los dos tipos de petición (códigos, campos, comprobaciones, severidades, preguntas de plantilla y etiquetas de las opciones), estados y transiciones, permisos, sesión y aislamiento. **Provisionales:** los valores iniciales de 6.9 y la API y el diseño detallado. **Decididos tras medir:** modelo y esfuerzo de la IA, `claude-sonnet-5-5` con esfuerzo `low`, como desviación documentada del criterio (12.2).
 
 > **Nota (versión 1.2, 19 de octubre de 2026).** Esta versión incorpora una revisión externa que añadió un **glosario** (sección 0),
 > un **ejemplo de principio a fin** (2.4), una **tabla única de errores** (10.6), **escenarios Given/When/Then** (21)
@@ -36,6 +36,7 @@
 | 1.8 | Versión final antes de implementar, congelada. Espera, reintentos y `max_tokens` de 6.9 pasan de «a medir» a medidos. El modo autor del producto parte de las instrucciones medidas (`spike-autor-2`) y, si cambian, se vuelve a medir; el modo revisor no se midió. Diagramas Mermaid comprobados: los tres se dibujan sin errores |
 | 1.8.1 | Excepción a la congelación: en el diagrama del modelo de datos (9), `texto_origen` se marca como nulo, como ya decían RF-05 y la cuestión 21. Se detectó al redactar la sección 3 del README. No cambia ningún requisito |
 | 1.8.2 | Excepción a la congelación: el repositorio de la entrega pasa de un fork del oficial a un repositorio propio y público (`jsgimenezia/umbral`), con las plantillas copiadas del oficial, según la opción A de la Lección 1. Se quitan las menciones al fork en el plan de horas y los criterios del plan (15) y en el marco del máster (16), y las iniciales de las ramas pasan a minúsculas (`feature/entrega-1-jsg`), el formato que pide la Lección 1. No cambia ningún requisito |
+| 1.9 | Excepción a la congelación, antes de implementar las reglas (Entrega 2): se fijan los 23 textos de las preguntas de plantilla y las etiquetas de las opciones (nueva 6.10) y se confirman las severidades de 6.2 y 6.3, que dejan de ser provisionales; se aclara RF-23 (el tiempo de espera se cuenta desde `enviada_en` y solo en «lista para revisión»); se precisa en 7.5 que al modo autor se le envían de cada opción solo los valores, como en la medición, y se añaden a la cuestión 6 los dos puntos de privacidad ya recogidos en el README (minimización hacia la IA y supresión frente al historial de solo añadir). No cambia ningún requisito: los precisa |
 
 No constan versiones 0.8 ni 0.9. El detalle de cada versión está en el historial de git.
 
@@ -54,7 +55,7 @@ No constan versiones 0.8 ni 0.9. El detalle de cada versión está en el histori
 | **Campo** | Dato estructurado que define una regla (clave estable, p. ej. `alcance`). |
 | **Puntuación** | % de reglas obligatorias aplicables cumplidas. **Solo informativa**; no habilita el envío. |
 | **Completa** | Ninguna regla obligatoria aplicable en «no cumple». Es la condición real de envío (RF-19). |
-| **Pregunta de plantilla** | Texto fijo de una regla no cumplida. Se «responde» rellenando el campo. No es una entidad propia. |
+| **Pregunta de plantilla** | Texto fijo de una regla no cumplida (6.10). Se «responde» rellenando el campo. No es una entidad propia. |
 | **Aclaración** | Respuesta a una pregunta adicional de la IA, vinculada a una versión. No afecta a las reglas; sí entra en la salida. |
 | **Sugerencia de IA** | Salida de la IA (modo autor o revisor), siempre editable, nunca aplicada sola. Se guarda incluso si se descarta. |
 | **Decisión** | Aceptar / devolver / rechazar de un revisor. Al aceptar guarda `salida_final`. |
@@ -301,7 +302,7 @@ Agrupan los requisitos según la necesidad de usuario a la que sirven, siguiendo
 - **RF-09** La aplicación evalúa cada versión con las reglas del tipo y registra el resultado de cada regla (cumple, no cumple o no aplica).
 - **RF-10** La aplicación calcula una puntuación de completitud visible, a partir de las reglas obligatorias aplicables cumplidas, y muestra las recomendadas por separado. La puntuación solo se muestra: la condición para enviar a revisión es la de RF-19.
 - **RF-11** La aplicación avisa de los términos vagos en los campos de texto cuando no van acompañados de una cifra en el mismo campo. El aviso no modifica la puntuación.
-- **RF-12** Por cada regla que no se cumple, la aplicación muestra la pregunta de plantilla de esa regla, y conserva una copia en el resultado de la regla.
+- **RF-12** Por cada regla que no se cumple, la aplicación muestra la pregunta de plantilla de esa regla (textos en 6.10), y conserva una copia en el resultado de la regla.
 - **RF-13** La IA puede aportar al autor preguntas adicionales, una sugerencia de título y un aviso de coherencia entre título y texto, y al revisor criterios de aceptación o hipótesis (RF-35); todo se muestra marcado como sugerencia. La IA no redacta la historia ni el ticket: los compone la plantilla determinista (RF-32).
 - **RF-14** La salida de la IA se valida contra el esquema de su modo de llamada; si no es válida, se descarta sin afectar a las reglas.
 - **RF-15** El resultado de las reglas **no depende** de la IA.
@@ -322,7 +323,7 @@ Agrupan los requisitos según la necesidad de usuario a la que sirven, siguiendo
 
 ### Salida y consulta
 - **RF-22** Una petición aceptada puede exportarse como texto listo para Jira (título, descripción y criterios o hipótesis), a partir de la `salida_final` guardada en la decisión de aceptación.
-- **RF-23** Cada usuario ve sus propias peticiones. Un revisor ve además las de su equipo que se han enviado a revisión alguna vez (`enviada_en` no nulo), en cualquier estado, incluidas las retiradas, devueltas y canceladas; un borrador ajeno que nunca se ha enviado no lo ve. El listado admite filtros por estado y tipo, y muestra desde cuándo espera cada petición enviada.
+- **RF-23** Cada usuario ve sus propias peticiones. Un revisor ve además las de su equipo que se han enviado a revisión alguna vez (`enviada_en` no nulo), en cualquier estado, incluidas las retiradas, devueltas y canceladas; un borrador ajeno que nunca se ha enviado no lo ve. El listado admite filtros por estado y tipo, y muestra, en cada petición en «lista para revisión», cuánto lleva esperando decisión, contado desde `enviada_en` (el último envío a revisión); en los demás estados no se muestra.
 - **RF-24** Un usuario solo puede acceder a los datos de su propio equipo. Si pide un recurso de otro equipo, o una petición de su equipo que no puede ver (RF-23), la respuesta es siempre 404.
 - **RF-32** La aplicación compone la salida (historia de usuario o ticket de investigación) con una plantilla determinista a partir de los campos de la última versión, las aclaraciones de todas las versiones y, si existen, los criterios o hipótesis de la última sugerencia válida del revisor sobre esa versión (ver 6.8).
 
@@ -360,7 +361,7 @@ stateDiagram-v2
 - **Registro:** crear la petición registra la transición inicial (sin estado de origen) a borrador. Retirar lleva a borrador aunque la petición viniera de «devuelta»; el recorrido queda en `TRANSICION`. `enviada_en` guarda el último envío y no se borra al retirar.
 
 ### 6.2 Reglas del tipo «Incidencia o anomalía»
-Pensadas para casos como el Ejemplo 1. La salida es un **borrador de ticket de investigación**. Las severidades (obligatoria o recomendada) son provisionales. Es el **catálogo por defecto**, común a todos los equipos en el MVP (ver 6.4). Cada regla define un campo (clave) y una comprobación (ver 6.5).
+Pensadas para casos como el Ejemplo 1. La salida es un **borrador de ticket de investigación**. Las severidades (obligatoria o recomendada) quedaron confirmadas en la versión 1.9, y las preguntas de plantilla y las etiquetas de las opciones están en 6.10. Es el **catálogo por defecto**, común a todos los equipos en el MVP (ver 6.4). Cada regla define un campo (clave) y una comprobación (ver 6.5).
 
 | Código | Regla | Campo | Comprobación | Severidad |
 |---|---|---|---|---|
@@ -378,7 +379,7 @@ Pensadas para casos como el Ejemplo 1. La salida es un **borrador de ticket de i
 | RI-12 | Enlace a datos de apoyo | `enlace_datos` | ENLACE | Recomendada |
 
 ### 6.3 Reglas del tipo «Cambio o mejora»
-Pensadas para casos como el Ejemplo 2. La salida es una **historia de usuario** con criterios de aceptación. Es el **catálogo por defecto**, igual que el anterior, y sus severidades también son provisionales.
+Pensadas para casos como el Ejemplo 2. La salida es una **historia de usuario** con criterios de aceptación. Es el **catálogo por defecto**, igual que el anterior, y sus severidades también quedaron confirmadas en la versión 1.9 (preguntas y etiquetas en 6.10).
 
 | Código | Regla | Campo | Comprobación | Aplica si | Severidad |
 |---|---|---|---|---|---|
@@ -552,6 +553,65 @@ Valores genéricos y razonables para empezar. **Se ajustan durante la implementa
 | Valores de relleno (TEXTO) | «n/a», «na», «-», «.», «?», «tbd», «xxx», «pendiente», comparados en minúsculas y sin acentos |
 | Vocabulario de términos vagos | «mejorar», «mejora», «mejoras», «optimizar», «optimización», «arreglar», «arreglo», «rápido», «más rápido», «lento», «lo antes posible», «cuanto antes», «urgente», «asap», «revisar», «algunos», «varios», «a veces» |
 
+### 6.10 Preguntas de plantilla y etiquetas de las opciones
+
+Fijadas en la versión 1.9 y validadas por el autor. Son el texto fijo `plantillaPregunta` de cada regla (RF-12), que se copia tal cual en el resultado de la regla (RF-28), y la etiqueta de cada opción (6.5). Las severidades de 6.2 y 6.3 quedan confirmadas.
+
+Criterios de redacción:
+- Cada pregunta dice qué falta y cómo responderlo, para que la respuesta cumpla la comprobación de la regla: una cifra con dígitos, una fecha concreta, un enlace http o https, una frase completa.
+- Están en segunda persona del singular y no contienen términos propios de un sector (4.3).
+- El mínimo de 10 caracteres de TEXTO (6.5) rechaza respuestas muy cortas aunque sean válidas. Por eso las preguntas piden frases completas y la de RI-07 sugiere «No hubo cambios conocidos» para el caso de que no haya habido ninguno. Si en la práctica molesta, se baja `minCaracteres` de esa regla.
+- RI-02 y RI-03 se mantienen como obligatorias aunque la incidencia no tenga una métrica numérica: la pregunta de RI-02 admite una cifra aproximada del impacto.
+- La etiqueta de RI-06 no cambia (cuestión 25); su pregunta pide el cambio respecto a un periodo normal, con cifras.
+
+**Tipo «Incidencia o anomalía»**
+
+| Regla | Pregunta de plantilla |
+|---|---|
+| RI-01 | ¿Qué estás observando exactamente? Indica la métrica o el comportamiento y en qué paso, pantalla o zona del producto ocurre. |
+| RI-02 | ¿Cuál es el valor actual de la métrica? Escríbelo con cifras y su unidad. Si no hay una métrica, indica una cifra aproximada del impacto, por ejemplo cuántos casos o cuántos usuarios. |
+| RI-03 | ¿Cuál era el valor normal de esa métrica antes del problema? Escríbelo con cifras y su unidad, para poder compararlo con el valor actual. |
+| RI-04 | ¿Desde qué fecha ocurre? Escribe una fecha concreta (AAAA-MM-DD o DD/MM/AAAA), no «ayer» ni «la semana pasada». No puede ser posterior a hoy. |
+| RI-05 | ¿El problema continúa en este momento? |
+| RI-06 | ¿Cómo se compara con días o periodos anteriores? Indica cuánto ha cambiado respecto a un periodo normal, con cifras si las tienes. |
+| RI-07 | ¿Hubo cambios o eventos en ese periodo, como despliegues, cambios de configuración o eventos externos? Si no hubo ninguno, escribe «No hubo cambios conocidos»; si no lo sabes, escribe «Se desconoce». |
+| RI-08 | ¿Qué producto, área o grupo de usuarios está afectado? Indica también la plataforma o el dispositivo si procede, por ejemplo web, móvil o una versión concreta. |
+| RI-09 | ¿Qué esperas del equipo: investigar la causa, corregir el problema o solo informar? |
+| RI-10 | ¿Quién lo detectó y cómo se le puede contactar? Indica el nombre o el equipo y un medio de contacto. |
+| RI-11 | ¿Qué urgencia tiene y qué impacto supone esperar? Indica cuánto afecta y, si la hay, una fecha límite. |
+| RI-12 | ¿Hay un enlace a datos de apoyo, como un panel, una gráfica o un informe? Debe empezar por http:// o https://. |
+
+**Tipo «Cambio o mejora»**
+
+| Regla | Pregunta de plantilla |
+|---|---|
+| RC-01 | ¿Cómo funciona hoy lo que quieres cambiar? Descríbelo tal como lo ve quien lo usa. |
+| RC-02 | ¿Qué quieres que haga exactamente después del cambio? Describe el resultado concreto, no solo «mejorar». |
+| RC-03 | ¿Quién lo necesita o a quién afecta? Indica el rol o el grupo de usuarios. |
+| RC-04 | ¿Por qué hace falta este cambio? Indica el motivo de negocio o el problema que resuelve. |
+| RC-05 | ¿Se puede medir el éxito del cambio con una cifra? |
+| RC-06 | ¿Con qué cifra se medirá el éxito? Indica la métrica, el valor que se espera y el plazo, por ejemplo «+15 % en 30 días». |
+| RC-07 | ¿Por qué no se puede medir el éxito con una cifra? Explica el motivo en una frase. |
+| RC-08 | ¿Qué productos, áreas o grupos de usuarios afecta el cambio? Indica también las plataformas si procede. |
+| RC-09 | ¿El cambio afecta a la interfaz, es decir, a lo que ve o toca el usuario? |
+| RC-10 | ¿Hay un diseño de referencia? Pega el enlace (http:// o https://) a la maqueta, al prototipo o a la captura. |
+| RC-11 | ¿Hay urgencia o una fecha límite? Indica cuándo se necesita y por qué. |
+
+**Etiquetas de las opciones.** Se guarda el valor y las plantillas de salida (6.8) imprimen la etiqueta, por ejemplo «(continúa: Sí)».
+
+| Campo | Valor guardado | Etiqueta |
+|---|---|---|
+| `continua` | `SI` | Sí |
+| `continua` | `NO` | No |
+| `continua` | `DESCONOCIDO` | Se desconoce |
+| `resultado_esperado` | `INVESTIGAR` | Investigar la causa |
+| `resultado_esperado` | `CORREGIR` | Corregir el problema |
+| `resultado_esperado` | `INFORMAR` | Solo informar |
+| `tiene_metrica` | `SI` | Sí |
+| `tiene_metrica` | `NO` | No |
+| `afecta_interfaz` | `SI` | Sí |
+| `afecta_interfaz` | `NO` | No |
+
 ## 7. Papel de la IA y sus límites
 
 ### 7.1 Qué hace
@@ -597,7 +657,7 @@ Todo es **sugerencia**: se muestra marcado como tal, quien la pide decide qué a
 | Confusión entre simulado y real | Etiqueta visible «Simulado» en la interfaz y origen indicado en la evidencia (sección 13) |
 
 ### 7.5 Contrato de entrada y salida
-**Entrada (los dos modos):** tipo de petición; título y texto en bruto de la última versión (texto hasta 10.000 caracteres; el modo autor solo se llama si hay texto, el modo revisor también sin él); definiciones de los campos del tipo (clave, etiqueta, comprobación y opciones); valores actuales de los campos; códigos de las reglas que no se cumplen en el último análisis; aclaraciones de todas las versiones; fecha de referencia y zona horaria (Europe/Madrid). Todo lo que procede de usuarios va delimitado como dato.
+**Entrada (los dos modos):** tipo de petición; título y texto en bruto de la última versión (texto hasta 10.000 caracteres; el modo autor solo se llama si hay texto, el modo revisor también sin él); definiciones de los campos del tipo (clave, etiqueta, comprobación y, en las opciones, solo los valores, como en la medición de 12.2; si se enviaran también sus etiquetas, habría que volver a medir); valores actuales de los campos; códigos de las reglas que no se cumplen en el último análisis; aclaraciones de todas las versiones; fecha de referencia y zona horaria (Europe/Madrid). Todo lo que procede de usuarios va delimitado como dato.
 
 **Salida del modo autor:** un objeto fijo por tipo, generado a partir de las definiciones de reglas. `campos` tiene una propiedad opcional por cada clave de campo del tipo; las de tipo OPCION son una enumeración con los valores de la definición. Todas las propiedades son opcionales.
 
@@ -948,7 +1008,7 @@ Las versiones concretas se fijarán al iniciar el repositorio.
 
 | Nivel | Qué cubre | Ejemplos |
 |---|---|---|
-| Unitarios | Motor de reglas, comprobaciones, validación de campos, estados y composición de salida | Cada tipo de comprobación con casos que cumplen y no cumplen (6.5), incluida `noFutura` con la fecha de referencia fijada; reglas condicionales («no aplica»); cada regla del catálogo por defecto (RI y RC); el motor funciona igual con una fuente de reglas en memoria distinta de la de configuración (depende solo de la interfaz); los códigos de regla son únicos en todo el catálogo, las claves de campo son únicas por (`tipoPeticion`, `campoClave`) y ambos coinciden con la copia guardada en el repositorio (estabilidad); el hash del catálogo cambia si cambia el catálogo; validación al guardar (clave desconocida, OPCION inválida, normalización de fecha, cadena vacía); términos vagos con y sin cifra; cálculo de la puntuación y su caso límite, y la condición de «completa»; cada transición de estado permitida y cada prohibida; matriz de permisos; autoaprobación con su `motivo_autodecision` (único revisor, y por plazo de 7 días con un reloj inyectable en el test, sin esperar); las plantillas de salida producen el texto esperado sin IA, con etiquetas de OPCION, sin campos «no aplica» y con las aclaraciones de todas las versiones; validación de los esquemas de los dos modos de la IA, incluida clave desconocida y opción fuera de lista |
+| Unitarios | Motor de reglas, comprobaciones, validación de campos, estados y composición de salida | Cada tipo de comprobación con casos que cumplen y no cumplen (6.5), incluida `noFutura` con la fecha de referencia fijada; reglas condicionales («no aplica»); cada regla del catálogo por defecto (RI y RC), con su pregunta de plantilla y con las etiquetas de sus opciones (6.10); el motor funciona igual con una fuente de reglas en memoria distinta de la de configuración (depende solo de la interfaz); los códigos de regla son únicos en todo el catálogo, las claves de campo son únicas por (`tipoPeticion`, `campoClave`) y ambos coinciden con la copia guardada en el repositorio (estabilidad); el hash del catálogo cambia si cambia el catálogo; validación al guardar (clave desconocida, OPCION inválida, normalización de fecha, cadena vacía); términos vagos con y sin cifra; cálculo de la puntuación y su caso límite, y la condición de «completa»; cada transición de estado permitida y cada prohibida; matriz de permisos; autoaprobación con su `motivo_autodecision` (único revisor, y por plazo de 7 días con un reloj inyectable en el test, sin esperar); las plantillas de salida producen el texto esperado sin IA, con etiquetas de OPCION, sin campos «no aplica» y con las aclaraciones de todas las versiones; validación de los esquemas de los dos modos de la IA, incluida clave desconocida y opción fuera de lista |
 | Integración | API + base de datos real de prueba | Registro (con nombre de usuario y de equipo) e invitación con rol; un código usado en dos registros simultáneos solo prospera una vez; límite de intentos de registro y de códigos; registro con email existente (mensaje genérico); restricción de una membresía por usuario; sesión en servidor: inicio, cierre que la invalida, caducidad a las 8 horas aunque haya actividad (con reloj inyectable) y equipo activo igual a la membresía más antigua; cabecera `Authorization` (sin ella, con un token inventado o con el de una sesión cerrada o caducada, 401); límite de intentos por dirección detrás del proxy; la API sirve las definiciones de reglas; versionado y conflicto de versión concurrente; transiciones concurrentes: dos decisiones simultáneas producen una decisión y un 409, y un envío cruzado con un guardado no deja en revisión una versión incompleta; retirar, editar y reenviar entre la lectura y la decisión da 409, y también retirar, añadir una aclaración y reenviar sin versión nueva (`enviada_en` distinto); pedir sugerencias en un estado que no lo permite da 409, y con un rol que no lo permite, 403; cada transición deja su fila en `TRANSICION`; datos solo de añadir: los disparadores rechazan `UPDATE` y `DELETE` (si se recortan, se comprueba que no hay métodos de modificación); cada resultado guarda la copia de la regla y no depende de ninguna tabla de reglas; flujo de estados con permisos; sugerencias y aclaraciones sobre una versión que no es la última dan 409; una petición sin texto en bruto se crea y se completa a mano, y el modo autor de la IA sobre ella se rechaza sin contar para los límites; **aislamiento entre equipos en todos los endpoints**, que falla si hay una ruta sin registrar, y con un usuario de dos membresías; **segunda dimensión** dentro del equipo (solicitante sobre petición ajena, revisor sobre borrador nunca enviado), siempre 404; el equipo activo de la sesión determina los datos; el fallo de la IA no bloquea el flujo, incluido el tiempo agotado (descartada con `TIEMPO_AGOTADO` y tokens a null); límites de IA por usuario, por equipo y global, contados desde `SUGERENCIA_IA` en los últimos 60 minutos y por día natural en Europe/Madrid (con reloj inyectable), con 429 al superarlos sin llamar al proveedor ni guardar sugerencia; la exportación usa la `salida_final` de la aceptación; datos de demostración: sin la variable de entorno, el arranque no crea usuarios de demostración, y con ella, ejecutar el script dos veces no duplica nada |
 | E2E | Flujo completo en navegador, en dos recorridos con equipos distintos | (a) **Equipo con un solo revisor:** registrarse → pegar una petición → ver reglas fallidas y preguntas → pedir sugerencias a la IA (modo autor) → rellenar campos → enviar a revisión → aceptar como único revisor (`motivo_autodecision` = `UNICO_REVISOR`) → exportar. (b) **Equipo con dos revisores:** el fundador invita a un segundo revisor → el fundador crea una petición, la completa y la envía → el segundo revisor la devuelve con comentario → el autor ve el comentario, corrige y reenvía → el segundo revisor pide criterios a la IA (modo revisor) → el segundo revisor la acepta → exportar. En ambos, la etiqueta «Simulado» es visible en las sugerencias |
 
@@ -1110,6 +1170,7 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | Granularidad de reglas | Una regla, un campo, una comprobación; las reglas compuestas se dividen en campos (por ejemplo, valor actual y de referencia) y usan condiciones de aplicabilidad |
 | Claves de campo | Únicas por tipo de petición; `alcance` y `urgencia` compartidas entre tipos a propósito; códigos de regla únicos en todo el catálogo |
 | Alcance de las comprobaciones | Presencia y forma, no calidad; limitación declarada |
+| Preguntas y severidades | 23 preguntas de plantilla y etiquetas de las opciones fijadas en 6.10 (versión 1.9), en segunda persona del singular; severidades confirmadas |
 | Completa | Ninguna obligatoria aplicable en «no cumple»; la puntuación solo se muestra |
 | Adaptación por sector | Fuera del MVP (reglas en base de datos por equipo, pantalla y paquetes sectoriales). El paso posterior es localizado porque los resultados guardan copia de la regla y las claves son estables |
 | Validación | Esquemas en un paquete compartido entre backend y frontend; el backend es la fuente de verdad |
@@ -1157,7 +1218,7 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | 3 | Formato de exportación para el gestor de tareas (marcado propio de Jira o Markdown, que es el valor por defecto): probar el pegado en un proyecto de pruebas | Producto |
 | 4 | **Resuelta:** valores iniciales genéricos fijados en 6.9, ajustables en la implementación | Producto, resuelta |
 | 5 | **Resuelta:** una petición con reglas recomendadas sin cumplir puede enviarse a revisión; solo cuentan las obligatorias (RF-19). «Con carencias» se refiere solo a obligatorias (6.1) | Producto, resuelta |
-| 6 | Política de retención y eliminación de datos | Producto |
+| 6 | Política de retención y eliminación de datos. Incluye dos puntos: (1) **minimización hacia la IA:** el campo `detectado_por` (RI-10) es un dato personal y hoy se envía al proveedor con el resto de campos; no hace falta para proponer los demás, así que puede excluirse; (2) **supresión frente al historial de solo añadir:** las versiones y las aclaraciones pueden contener nombres y datos de contacto, y los disparadores que impiden modificarlas o borrarlas chocan con la obligación de borrar datos personales a quien lo pida; antes de tratar datos reales hay que decidir cómo se resuelve, por ejemplo anonimizando los campos afectados en un procedimiento controlado | Producto |
 | 7 a 12 y 17 | Consultas de organización de la entrega (formato, plazos y contacto), gestionadas fuera de este documento | Máster |
 | 13 | Tres endpoints para el README. Propuesta: `POST /peticiones`, `POST /peticiones/:id/versiones` y `POST /peticiones/:id/decision` | Diseño |
 | 14 | Cuando las reglas pasen a base de datos (después del MVP): ¿copia por equipo del catálogo por defecto, o herencia del catálogo con sobrescrituras? | Producto, posterior |
@@ -1170,7 +1231,7 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | 22 | **Resuelta:** la sesión dura 8 horas desde el inicio de sesión, sin renovación con la actividad (6.9, 14) | Seguridad, resuelta |
 | 23 | La plantilla inserta los campos tal cual y la frase de la historia puede quedar poco natural (ver 2.4); el revisor la ajusta antes de aceptar. Pendiente valorar ayudas en el formulario para que los campos se escriban pensando en la frase | Producto |
 | 24 | **Resuelta (18 de noviembre de 2026, antes de medir):** la IA compensa si alguna configuración, en tres ejecuciones por caso, tiene cero invenciones en CIFRA y FECHA_ABSOLUTA, al menos un 70 % de aciertos de relleno, ninguna llamada por encima de 60 s y un coste medio por llamada de 0,05 USD como máximo; si cumplen varias, la más barata (12.2 y 15). Aplicado el 18 de noviembre, con la desviación y la condición (4) descritas en 12.2 | Producto, resuelta |
-| 25 | La etiqueta de RI-06 («Comparativa con días o periodos anteriores») parece ambigua: en la medición, los cinco modelos la rellenaron en E1 con la evolución sin cifras. Valorar precisarla (por ejemplo, «con cifras de días o periodos anteriores») al completar el conjunto de evaluación, y comprobarlo con casos nuevos, no con los de la medición (12.2) | Producto |
+| 25 | La etiqueta de RI-06 («Comparativa con días o periodos anteriores») parece ambigua: en la medición, los cinco modelos la rellenaron en E1 con la evolución sin cifras. Valorar precisarla (por ejemplo, «con cifras de días o periodos anteriores») al completar el conjunto de evaluación, y comprobarlo con casos nuevos, no con los de la medición (12.2). En la versión 1.9 la etiqueta no cambia: la pregunta de RI-06 (6.10) pide el cambio respecto a un periodo normal, con cifras | Producto |
 
 ## 20. Roadmap posterior al MVP
 
