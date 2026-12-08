@@ -16,7 +16,7 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 | Fecha | Pieza | Cuenta | Estimado (h) | Real (h) | Desviación | Nota |
 |---|---|---|---|---|---|---|
 | 2026-12-08 | Fases 0 y 1: repositorio y esqueleto del monorepo | Entorno | 2,25 | 0,5 | −78 % | Commits en `feature/entrega-2-jsg` y `chore/entorno` |
-| 2026-12-08 | Fase 2: guardarraíles y CI (2.1–2.3) | Entorno | 2,75 | 0,5 | −82 % | Horas dedicadas por el autor. Escritura de los ficheros por el agente. Pendiente de la Fase 2: el control negativo del CI en rama desechable y el merge (2.4) |
+| 2026-12-08 | Fase 2: guardarraíles y CI (2.1–2.3) | Entorno | 2,75 | 0,5 | −82 % | Horas dedicadas por el autor. Escritura de los ficheros por el agente. Control negativo del CI hecho en rama desechable (rojo por `expected 1 to be 2`). Pendiente: el merge del PR |
 
 ## Pendiente (estimado del plan)
 
