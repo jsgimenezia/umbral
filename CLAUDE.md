@@ -5,30 +5,47 @@ completas: comprueba con reglas deterministas lo que falta, pregunta al solicita
 y, cuando está completa, la pasa a un revisor. Una IA opcional ayuda con sugerencias
 pero nunca decide. Es un proyecto académico individual.
 
-La fuente de verdad del producto es `docs/producto.md`. Léelo antes de cualquier tarea
-y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
+La fuente de verdad del producto es `docs/producto.md` (congelado). Léelo antes de
+cualquier tarea y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
 
-## Fase actual: solo documentación
+## Fase actual: Entrega 2 (código funcional)
 
-- No escribas código de la aplicación (ni backend, ni frontend, ni migraciones).
-  Los fragmentos ilustrativos dentro de la documentación sí están permitidos.
-- Excepción: el script desechable de medición de la IA en `scripts/spike/`. Solo se
-  escribe en la rama `spike/medicion-ia`, nunca en `feature/entrega-1-jsg`, que es solo
-  documentación: si la rama actual no es `spike/medicion-ia`, no toques `scripts/spike/`.
-  No cuenta como código de la aplicación. Usa solo casos ficticios y lee la clave de la
-  variable de entorno `ANTHROPIC_API_KEY`, nunca del repositorio.
-- Los entregables son `readme.md` y `prompts.md`, en la raíz, con los nombres y en el
-  orden de sus plantillas. No los renombres ni cambies el índice. Puedes escribir
-  directamente en ellos.
-- `docs/` guarda material de apoyo. El `readme.md` debe poder leerse sin él.
+- Se construye la oleada 1 de la sección 22 de `docs/producto.md`. El plan, con el orden
+  de las piezas y el proceso de cada una, está en `docs/plan-entrega-2.md`.
+- Repositorio único con workspaces npm: `backend/` (NestJS), `frontend/` (React + Vite)
+  y `compartido/` (esquemas Zod y tipos). Los comandos se lanzan con `make` desde la raíz;
+  `make help` los lista. Si un comando no está en el Makefile, no lo inventes: pregunta.
+- `scripts/spike/` es el script de medición de la IA: no se modifica ni se ejecuta contra
+  el proveedor real salvo que el autor lo pida (cuesta dinero).
+- Los entregables son `readme.md` y `prompts.md`, en la raíz, con los nombres y en el orden
+  de sus plantillas. No los renombres ni cambies el índice.
+
+## Cómo se construye cada pieza
+
+- Cada pieza sigue la skill `pieza-tdd` (`.claude/skills/pieza-tdd/SKILL.md`). Mientras no
+  exista, sigue la sección 4 de `docs/plan-entrega-2.md`. Resumen: explorar → plan y
+  **parar a esperar aprobación** → tests en rojo con el motivo de cada fallo → el autor los
+  congela con un commit → implementar hasta el verde → verificar → revisor → informe.
+- **Después del commit en rojo no se toca ningún test.** Si crees que un test está mal, para
+  y plantea una disputa: test, línea, qué dice `docs/producto.md`, qué exige el test y qué
+  propones. Lo decide el autor.
+- Título de cada test: los códigos que cubre entre corchetes (`[RF-05]`, `[RI-03]`) y, en
+  los tests de un escenario de la sección 21, el título exacto del escenario.
+- Ningún test nace en verde: los que esperan un error llevan un control positivo.
+- Sin reloj ni red en la lógica: la fecha de referencia llega como parámetro y el reloj se
+  inyecta. Los tests nunca llaman al proveedor real de IA.
+
+## Base de datos
+
+Convenciones (fuente única, no se copian aquí): @docs/convenciones-bd.md
 
 ## Idioma y estilo
 
-- Escribe en castellano. Los identificadores técnicos y los nombres de campos del
-  modelo van tal cual están en `docs/producto.md`.
+- Escribe en castellano: documentación, comentarios, mensajes de error y títulos de tests.
+  Los identificadores técnicos y los nombres de campos del modelo van tal cual están en
+  `docs/producto.md`.
+- Comentarios solo donde el porqué no se ve en el código.
 - Diagramas en Mermaid. Tablas solo cuando comparan varias cosas.
-- Sé concreto y no rellenes: si una sección no tiene contenido real, di que está
-  pendiente en lugar de inventarlo.
 
 ## Reglas de trabajo
 
@@ -36,19 +53,25 @@ y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
   abierta o se pregunta; nunca se da por resuelto.
 - No afirmes que algo funciona, está probado o está desplegado si no lo has comprobado.
   Distingue siempre entre «previsto» y «verificado».
-- Todos los ejemplos de peticiones son ficticios y neutros. No uses datos reales de
-  ninguna empresa ni persona, ni nombres de sectores concretos.
-- Nunca escribas claves, contraseñas ni tokens, ni siquiera de ejemplo con aspecto real.
-  Única excepción: las contraseñas de prueba de los usuarios ficticios de los datos de
-  demostración (sección 13 de `docs/producto.md`), que solo valen en local.
+- Todos los datos son ficticios y neutros. No uses datos reales de ninguna empresa ni
+  persona, ni nombres de sectores concretos.
+- Nunca escribas claves, contraseñas ni tokens reales, ni siquiera de ejemplo con aspecto
+  real. Única excepción: las contraseñas de prueba de los usuarios ficticios de los datos de
+  demostración (sección 13 de `docs/producto.md`), que solo valen en local. La clave de la
+  IA se lee de la variable de entorno `ANTHROPIC_API_KEY`; no leas `.env`.
 
-## Git
+## Git y órdenes vetadas
 
-- No ejecutes `git add`, `commit`, `push`, `switch`, `checkout`, `rebase` ni nada que
-  cambie el repositorio. Solo lectura (`status`, `diff`, `log`, `show`).
-- El autor hace los commits. Si crees que algo merece un commit, sugiere el mensaje.
-- Rama de trabajo: `feature/entrega-1-jsg`, y `spike/medicion-ia` solo para el script de
-  medición. No cambies de rama: lo hace el autor.
+- No ejecutes git que cambie el repositorio (`add`, `commit`, `push`, `switch`,
+  `checkout`, `merge`, `rebase`, `reset`, `stash`…). Solo lectura: `status`, `diff`,
+  `log`, `show`.
+- El autor hace los commits y crea las ramas (`feat/<id>-<slug>` desde
+  `feature/entrega-2-jsg`). Cuando algo merezca un commit, sugiere el mensaje
+  (`tipo(ámbito): descripción`, en castellano).
+- No ejecutes órdenes que borren datos. La base de pruebas se reinicia solo con
+  `make db-test-reset`.
+- `.claude/settings.json` veta esas órdenes. Si una queda bloqueada, no la reescribas para
+  esquivar el veto: dilo y sigue por otra vía o pregunta.
 
 ## Registro de prompts
 
@@ -59,4 +82,5 @@ y no lo contradigas. Si algo que te piden choca con él, dilo y pregunta.
 
 ## Al terminar una tarea
 
-Informa de qué has cambiado, qué has comprobado y cómo, y qué no has podido comprobar.
+Informa de qué has cambiado, qué has comprobado y cómo (con el comando y su resultado),
+y qué no has podido comprobar.

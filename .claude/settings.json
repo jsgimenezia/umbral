@@ -1,4 +1,49 @@
 {
+  "env": {
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*git add*)",
+      "Bash(*git commit*)",
+      "Bash(*git push*)",
+      "Bash(*git pull*)",
+      "Bash(*git switch*)",
+      "Bash(*git checkout*)",
+      "Bash(*git reset*)",
+      "Bash(*git restore*)",
+      "Bash(*git stash*)",
+      "Bash(*git rebase*)",
+      "Bash(*git merge*)",
+      "Bash(*git cherry-pick*)",
+      "Bash(*git revert*)",
+      "Bash(*git tag*)",
+      "Bash(*git rm*)",
+      "Bash(*git mv*)",
+      "Bash(*git clean*)",
+      "Bash(*git config*)",
+      "Bash(*git branch -d*)",
+      "Bash(*git branch -D*)",
+      "Bash(*git branch -m*)",
+      "Bash(*git branch -M*)",
+      "Bash(*gh pr create*)",
+      "Bash(*gh pr merge*)",
+      "Bash(*gh pr close*)",
+      "Bash(*migrate reset*)",
+      "Bash(*force-reset*)",
+      "Bash(*compose down -v*)",
+      "Bash(*compose down --volumes*)",
+      "Bash(*DROP TABLE*)",
+      "Bash(*DROP DATABASE*)",
+      "Bash(*DROP SCHEMA*)",
+      "Bash(*drop table*)",
+      "Bash(*drop database*)",
+      "Bash(*drop schema*)",
+      "Bash(*TRUNCATE*)",
+      "Bash(*truncate*)",
+      "Read(**/.env)"
+    ]
+  },
   "hooks": {
     "UserPromptSubmit": [
       {

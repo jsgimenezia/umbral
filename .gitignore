@@ -1,3 +1,17 @@
+# Harness local (no versionado)
 .claude/prompt-log.md
 .claude/settings.local.json
+
+# Secretos y configuración local: solo se versiona el ejemplo
 .env
+.env.*
+!.env.example
+
+# Dependencias y artefactos de construcción
+node_modules/
+dist/
+coverage/
+
+# Resultados de los tests de navegador
+playwright-report/
+test-results/
