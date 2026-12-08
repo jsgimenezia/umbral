@@ -1,0 +1,13 @@
+// Esquema de Umbral. Las convenciones están en docs/convenciones-bd.md.
+// Los modelos llegan en la pieza P2 (docs/plan-entrega-2.md).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

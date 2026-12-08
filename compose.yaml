@@ -1,0 +1,60 @@
+name: umbral
+
+# Bases de datos de Umbral para desarrollo y pruebas. Se levantan con `make db-up`.
+#
+# - db:      desarrollo, puerto 54320, con volumen: conserva los datos al pararla.
+# - db-test: pruebas, puerto 54321, en memoria (tmpfs): se vacía cada vez que se para.
+#
+# Las dos escuchan solo en 127.0.0.1 y no usan el 5432, para no chocar con un PostgreSQL local.
+# El healthcheck pregunta por TCP: en el primer arranque la imagen levanta un servidor temporal
+# que solo escucha en el socket Unix, y un pg_isready por socket diría «sana» antes de tiempo.
+# Las credenciales son solo para estas bases locales.
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: umbral
+      POSTGRES_PASSWORD: umbral
+      POSTGRES_DB: umbral
+    ports:
+      - '127.0.0.1:54320:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'umbral', '-d', 'umbral']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  db-test:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: umbral
+      POSTGRES_PASSWORD: umbral
+      POSTGRES_DB: umbral_test
+    ports:
+      - '127.0.0.1:54321:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-h',
+          '127.0.0.1',
+          '-U',
+          'umbral',
+          '-d',
+          'umbral_test',
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  db-data:
