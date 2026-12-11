@@ -6,7 +6,7 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 
 **Dos cuentas distintas:**
 
-- **Producto:** cuenta para las ~11 h de la Entrega 2 (más el margen del núcleo).
+- **Producto:** cuenta para las ~11 h de la Entrega 2 (~13,4 h pieza a pieza tras el recorte de la versión 1.10 de `producto.md`, más el margen del núcleo).
 - **Entorno:** entorno de trabajo y CI; va fuera de las 30 h del proyecto (decisión del autor).
 
 **Referencia:** la Entrega 1 llevó ~8 h reales frente a 9 previstas (−11 %).
@@ -24,13 +24,13 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 |---|---|---|
 | Trazabilidad (2.5) y deriva del OpenAPI (2.6) | Entorno | 2 |
 | P1. Motor de reglas y catálogo | Producto | 1,5 |
-| P2. Modelo de datos (BD-1) | Producto | 1,25 |
-| P3. Cuentas, equipos y sesión | Producto | 2 |
-| P4. Peticiones y versiones (BE-1) | Producto | 1,5 |
-| P4b. Rebanada vertical | Producto | 0,75 |
-| P5. Estados y revisión | Producto | 1,5 |
+| P2. Modelo de datos (BD-1) | Producto | 1,1 |
+| P3. Cuentas, equipos y sesión (sin invitaciones ni límite de intentos) | Producto | 1 |
+| P4b. Rebanada vertical (adelantada) | Producto | 1 |
+| P4. Peticiones y versiones (BE-1) | Producto | 1,25 |
+| P5. Estados y revisión (sin plazo de 7 días) | Producto | 1,25 |
 | P6. Compositor y exportación (H5, con OpenSpec) | Producto | 0,75 + 0,75–1 |
-| P7. Frontend (FE-1) | Producto | 3,25 |
+| P7. Frontend (FE-1) | Producto | 3 |
 | P8. Integración | Producto | 1,5 |
 | P9. IA con proveedor simulado | Producto | 1 |
 | Cierre de la Entrega 2 | Producto | 1,5 |
@@ -40,4 +40,4 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 | Cuenta | Estimado (h) | Real hasta hoy (h) |
 |---|---|---|
 | Entorno | ~7 | 1,0 |
-| Producto | ~15 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0 |
+| Producto | ~13,4 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0 |
