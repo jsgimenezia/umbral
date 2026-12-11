@@ -1,9 +1,9 @@
 # Documento de producto — Umbral: validador y asistente de peticiones
 
 > **Nombre del producto:** Umbral — *Unclear Messages Become Ready, Actionable and Listed*.
-> **Versión:** 1.9 (base para empezar a implementar) · **Fecha:** 8 de diciembre de 2026 · **Congelado:** a partir de esta versión solo se cambia como excepción documentada en el historial
+> **Versión:** 1.10 (base para empezar a implementar) · **Fecha:** 11 de diciembre de 2026 · **Congelado:** a partir de esta versión solo se cambia como excepción documentada en el historial
 > **Autor:** Javier (JSG) · **Contexto:** Proyecto final del Máster AI4Devs (LIDR Academy)
-> **Estado:** **cerrados por el autor:** alcance, stack, catálogo de reglas de los dos tipos de petición (códigos, campos, comprobaciones, severidades, preguntas de plantilla y etiquetas de las opciones), estados y transiciones, permisos, sesión y aislamiento. **Provisionales:** los valores iniciales de 6.9 y la API y el diseño detallado. **Decididos tras medir:** modelo y esfuerzo de la IA, `claude-sonnet-5-5` con esfuerzo `low`, como desviación documentada del criterio (12.2).
+> **Estado:** **cerrados por el autor:** alcance, stack, catálogo de reglas de los dos tipos de petición (códigos, campos, comprobaciones, severidades, preguntas de plantilla y etiquetas de las opciones), estados y transiciones, permisos, sesión y aislamiento. **Fuera del MVP desde la versión 1.10:** invitaciones por código, límite de intentos de acceso y autoaprobación por plazo (su especificación se conserva en 20.1). **Provisionales:** los valores iniciales de 6.9 y la API y el diseño detallado. **Decididos tras medir:** modelo y esfuerzo de la IA, `claude-sonnet-5-5` con esfuerzo `low`, como desviación documentada del criterio (12.2).
 
 > **Nota (versión 1.2, 19 de octubre de 2026).** Esta versión incorpora una revisión externa que añadió un **glosario** (sección 0),
 > un **ejemplo de principio a fin** (2.4), una **tabla única de errores** (10.6), **escenarios Given/When/Then** (21)
@@ -37,6 +37,7 @@
 | 1.8.1 | Excepción a la congelación: en el diagrama del modelo de datos (9), `texto_origen` se marca como nulo, como ya decían RF-05 y la cuestión 21. Se detectó al redactar la sección 3 del README. No cambia ningún requisito |
 | 1.8.2 | Excepción a la congelación: el repositorio de la entrega pasa de un fork del oficial a un repositorio propio y público (`jsgimenezia/umbral`), con las plantillas copiadas del oficial, según la opción A de la Lección 1. Se quitan las menciones al fork en el plan de horas y los criterios del plan (15) y en el marco del máster (16), y las iniciales de las ramas pasan a minúsculas (`feature/entrega-1-jsg`), el formato que pide la Lección 1. No cambia ningún requisito |
 | 1.9 | Excepción a la congelación, antes de implementar las reglas (Entrega 2): se fijan los 23 textos de las preguntas de plantilla y las etiquetas de las opciones (nueva 6.10) y se confirman las severidades de 6.2 y 6.3, que dejan de ser provisionales; se aclara RF-23 (el tiempo de espera se cuenta desde `enviada_en` y solo en «lista para revisión»); se precisa en 7.5 que al modo autor se le envían de cada opción solo los valores, como en la medición, y se añaden a la cuestión 6 los dos puntos de privacidad ya recogidos en el README (minimización hacia la IA y supresión frente al historial de solo añadir). No cambia ningún requisito: los precisa |
+| 1.10 | Feedback de la Entrega 1 (luz amarilla: el alcance no cabía en las horas). Se sacan del MVP, al roadmap, las invitaciones por código (RF-03, RF-04), el límite de intentos de acceso con la confianza en `X-Forwarded-For` y la autoaprobación por plazo de 7 días; su especificación se conserva íntegra en la nueva 20.1 para poder reincorporarlas. Los usuarios de demostración pasan a ser imprescindibles, H1 se redefine (crear el equipo y entrar), el E2E (b) usa usuarios de demostración, el recorrido de punta a punta se adelanta y el riesgo de fuerza bruta queda aceptado, sin freno, por ser solo local. Ahorro estimado: ~1,5 h. Los RF-03 y RF-04 conservan su número |
 
 No constan versiones 0.8 ni 0.9. El detalle de cada versión está en el historial de git.
 
@@ -210,8 +211,8 @@ La composición determinista no produce frases naturales si los campos no se esc
 
 - **Equipo:** conjunto de usuarios que comparten peticiones. Es la unidad de aislamiento de datos.
 - **Pertenencia:** el modelo relaciona usuarios y equipos mediante una **membresía** con rol (relación N:M). En el MVP un usuario tiene como máximo una membresía; la restricción es de aplicación, no de esquema, para poder levantarla más adelante sin migrar. **La sesión lleva el equipo activo** y todo el acceso a datos parte de él, de modo que ampliar a varios equipos solo exige un selector y una ruta para cambiar de equipo.
-- **Administración:** el revisor hace de administrador del equipo: ve todas las peticiones del equipo que se han enviado a revisión alguna vez, invita y decide. Un borrador que nunca se ha enviado solo lo ve su autor. No existe un administrador de plataforma que vea los datos de varios equipos.
-- **Creación:** quien se registra indica su nombre y el nombre del equipo, crea así un equipo nuevo y queda como revisor. Después invita a otras personas mediante un código que lleva asociado el rol.
+- **Administración:** el revisor hace de administrador del equipo: ve todas las peticiones del equipo que se han enviado a revisión alguna vez y decide. Un borrador que nunca se ha enviado solo lo ve su autor. No existe un administrador de plataforma que vea los datos de varios equipos.
+- **Creación:** quien se registra indica su nombre y el nombre del equipo, crea así un equipo nuevo y queda como revisor. En el MVP, el resto de personas del equipo (otros revisores y solicitantes) se crean con los datos de demostración (13); las invitaciones por código están en 20.1.
 - **Apertura:** el producto admite varios equipos independientes.
 
 ## 4. Alcance
@@ -220,7 +221,7 @@ La composición determinista no produce frases naturales si los campos no se esc
 
 | Área | Funcionalidad |
 |---|---|
-| Cuentas y equipos | Registro e inicio de sesión con nombre, email y contraseña; creación de equipo con nombre; invitación por código con rol (solicitante o revisor) |
+| Cuentas y equipos | Registro e inicio de sesión con nombre, email y contraseña; creación de equipo con nombre; usuarios de demostración con rol (solicitante o revisor) |
 | Entrada | Título, texto en bruto (opcional), tipo de petición (incidencia o cambio) y origen (correo, reunión, Jira, otro) |
 | Campos | Campos estructurados por tipo, enlaces para diseño y datos de apoyo (**no** archivos adjuntos) |
 | Relleno asistido | La IA propone al autor los campos a partir del texto, si la petición lo tiene, y al revisor criterios o hipótesis; son sugerencias editables |
@@ -254,6 +255,9 @@ La composición determinista no produce frases naturales si los campos no se esc
 | Recuperar contraseña y verificar email | Aplazable; el modelo deja los campos preparados |
 | Otros tipos de petición | El MVP cubre dos tipos; el modelo admite más |
 | Aprendizaje a partir del histórico del equipo | Requiere volumen de datos |
+| Invitaciones por código con rol (RF-03, RF-04) | Recortado en la versión 1.10 por horas: los demás usuarios llegan con los datos de demostración. Especificación conservada en 20.1 |
+| Límite de intentos de acceso y confianza en `X-Forwarded-For` | Recortado en la versión 1.10; van juntos. Sin él, el inicio de sesión no tiene freno: riesgo aceptado porque el sistema solo se ejecuta en local (20.1) |
+| Autoaprobación por plazo de 7 días | Recortado en la versión 1.10; queda la del único revisor (20.1) |
 
 ### 4.3 Neutralidad respecto al sector
 El producto sirve a **equipos que desarrollan software de cualquier sector** (un ERP, un comercio electrónico, una aplicación móvil u otro producto). Por tanto, ni las reglas, ni el vocabulario por defecto, ni los ejemplos, ni los datos de prueba contienen términos propios de un sector. Las reglas hablan de «producto», «área», «grupo de usuarios» y «plataforma», no de ningún dominio concreto. Queda fuera de alcance servir a equipos que no desarrollan software.
@@ -271,7 +275,7 @@ Agrupan los requisitos según la necesidad de usuario a la que sirven, siguiendo
 
 | Id | Historia | Prioridad | Requisitos | Escenarios (21) |
 |---|---|---|---|---|
-| H1 | Como revisor fundador, quiero crear mi equipo e invitar a otras personas con un rol, para trabajar con ellas en las peticiones | Imprescindible | RF-01, RF-02, RF-03, RF-04, RF-29, RF-33 | 21.8 (caducidad de la sesión) |
+| H1 | Como revisor fundador, quiero crear mi equipo y entrar con mi cuenta, para trabajar con las personas del equipo en las peticiones | Imprescindible | RF-01, RF-02, RF-29, RF-33 (RF-03 y RF-04, fuera del MVP, 20.1) | 21.8 (caducidad de la sesión) |
 | H2 | Como solicitante, quiero registrar una petición y ver qué le falta, para saber qué completar antes de enviarla | Imprescindible | RF-05, RF-06, RF-09, RF-10, RF-11, RF-12, RF-27, RF-30 | 21.1, 21.3 |
 | H3 | Como solicitante, quiero completar mi petición, ver cómo mejora y enviarla a revisión cuando esté completa, para que el equipo la valore | Imprescindible | RF-07, RF-17 (respuesta rellenando campos), RF-18, RF-19, RF-31 | 21.4, 21.5 (guardado) |
 | H4 | Como revisor, quiero ver las peticiones enviadas y aceptarlas, devolverlas o rechazarlas con un comentario, para que solo entre trabajo claro | Imprescindible | RF-20, RF-21, RF-23, RF-34, RF-36 | 21.5 (decisiones), 21.6, 21.7, 21.8 (aislamiento) |
@@ -280,15 +284,15 @@ Agrupan los requisitos según la necesidad de usuario a la que sirven, siguiendo
 | S2 | Como revisor, quiero que la IA me proponga criterios de aceptación o hipótesis, para no partir de cero al redactar la salida | Deseable | RF-13 (parte del revisor), RF-14, RF-35 | — |
 
 - **Requisitos transversales:** RF-15, RF-16, RF-24, RF-25, RF-26 y RF-28 no pertenecen a ninguna historia; son restricciones que cumplen todas (las reglas no dependen de la IA, la herramienta funciona sin ella, aislamiento entre equipos, reglas como configuración y copia de la regla en cada resultado). RF-36 se aplica también al envío y la retirada de H3.
-- **Escenarios:** la sección 21 es una selección; H1 no tiene escenarios de registro ni de invitación, y S2 no tiene ninguno. Los cubren los tests de integración y E2E de 12.1.
+- **Escenarios:** la sección 21 es una selección; H1 no tiene escenarios de registro, y S2 no tiene ninguno. Los cubren los tests de integración y E2E de 12.1.
 - **README:** recoge H2, H3 y H4, el núcleo del producto (16.1).
 
 ### Cuenta y equipo
 - **RF-01** Un visitante puede registrarse con nombre, email y contraseña, indicando el nombre de su equipo; se crean el usuario, el equipo y una membresía como revisor. Si el email ya está registrado, la respuesta es un mensaje genérico (ver 14).
 - **RF-02** Un usuario puede iniciar y cerrar sesión. Cerrar sesión la invalida en el servidor.
-- **RF-03** Un revisor puede generar códigos de invitación con un rol asociado (solicitante o revisor) y ver los de su equipo con su estado.
-- **RF-04** Una persona sin cuenta, con un código válido, puede registrarse con nombre, email y contraseña y unirse a ese equipo con ese rol. El código se marca como usado en la misma operación y no puede usarse dos veces, aunque haya dos registros simultáneos.
-- **RF-29** En el MVP un usuario tiene como máximo una membresía. El registro con invitación solo admite emails nuevos; un usuario existente no puede unirse a otro equipo en el MVP. La sesión incluye el equipo activo (al iniciar sesión, el de la membresía más antigua), y todas las consultas lo toman de ella.
+- **RF-03** *Fuera del MVP desde la versión 1.10 (invitaciones por código con rol). El texto original y todo lo que depende de él se conservan en 20.1.*
+- **RF-04** *Fuera del MVP desde la versión 1.10 (registro con código de invitación). El texto original se conserva en 20.1.*
+- **RF-29** En el MVP un usuario tiene como máximo una membresía. El registro crea el equipo y la membresía; un usuario existente no puede unirse a otro equipo en el MVP. La sesión incluye el equipo activo (al iniciar sesión, el de la membresía más antigua), y todas las consultas lo toman de ella.
 - **RF-33** Un equipo siempre tiene al menos un revisor; en el MVP no se pueden quitar miembros ni cambiar roles.
 
 ### Peticiones
@@ -315,7 +319,7 @@ Agrupan los requisitos según la necesidad de usuario a la que sirven, siguiendo
 
 ### Estados y revisión
 - **RF-19** Una petición solo puede enviarse a revisión cuando su última versión está **completa**: ninguna regla obligatoria aplicable tiene resultado «no cumple» en el análisis guardado de esa versión; si no lo está, el envío se rechaza (422). El envío indica el número de esa versión; si ya no es la última, se rechaza con un conflicto (409).
-- **RF-20** El revisor puede aceptar (comentario opcional), devolver (comentario obligatorio; la petición pasa a «devuelta» y vuelve a ser editable) o rechazar (comentario obligatorio) una petición en lista para revisión. Un revisor no puede decidir sobre sus propias peticiones, salvo que sea el único revisor del equipo **o que hayan pasado más de 7 días desde el último envío a revisión (`enviada_en`) sin decisión**; en ambos casos la decisión guarda el motivo (`motivo_autodecision`: `UNICO_REVISOR` o `PLAZO`), sea cual sea el resultado. Si se cumplen las dos condiciones a la vez, se guarda `UNICO_REVISOR`. Así ninguna petición queda bloqueada indefinidamente. Como el envío, la decisión indica el número de la versión que el revisor ha visto; si ya no es la última (por ejemplo, porque el autor la retiró, la editó y la reenvió), se rechaza con un conflicto. Indica también el `enviada_en` del envío que ha visto: si la petición se ha retirado y reenviado desde entonces, aunque no haya versión nueva (por ejemplo, porque el autor añadió una aclaración, que no crea versión), también se rechaza con un conflicto.
+- **RF-20** El revisor puede aceptar (comentario opcional), devolver (comentario obligatorio; la petición pasa a «devuelta» y vuelve a ser editable) o rechazar (comentario obligatorio) una petición en lista para revisión. Un revisor no puede decidir sobre sus propias peticiones, salvo que sea el único revisor del equipo; en ese caso la decisión guarda el motivo (`motivo_autodecision` = `UNICO_REVISOR`), sea cual sea el resultado. La autoaprobación por plazo de 7 días (`PLAZO`) queda fuera del MVP desde la versión 1.10 (20.1): si hay más de un revisor, una petición propia espera a que decida otro. Como el envío, la decisión indica el número de la versión que el revisor ha visto; si ya no es la última (por ejemplo, porque el autor la retiró, la editó y la reenvió), se rechaza con un conflicto. Indica también el `enviada_en` del envío que ha visto: si la petición se ha retirado y reenviado desde entonces, aunque no haya versión nueva (por ejemplo, porque el autor añadió una aclaración, que no crea versión), también se rechaza con un conflicto.
 - **RF-21** Al aceptar, el revisor puede editar la salida final (título, descripción y criterios o hipótesis), partiendo de la salida compuesta por la plantilla (RF-32).
 - **RF-31** El autor puede cancelar una petición en borrador o devuelta, y retirar de revisión una petición enviada, que vuelve a borrador para volver a editarla.
 - **RF-35** El revisor puede pedir a la IA criterios de aceptación (cambio) o hipótesis y datos a recopilar (incidencia) sobre la última versión de una petición en lista para revisión sobre la que pueda decidir (RF-20) (**modo revisor**, ver 7.5). Se guarda como sugerencia y solo sirve de texto inicial para la salida final.
@@ -456,12 +460,11 @@ Los valores numéricos son **valores iniciales** (ver 6.9) y se pueden ajustar.
 - **Fechas relativas:** si el texto dice «anteayer», la IA recibe la fecha de referencia y la zona horaria para proponer la absoluta. Es una sugerencia que el autor debe confirmar.
 
 ### 6.7 Permisos por rol
-Confirmada por el autor, incluido el plazo de autoaprobación de 7 días, y actualizada en la versión 1.1.
+Confirmada por el autor y actualizada en las versiones 1.1 y 1.10 (sin la generación de códigos de invitación ni la autoaprobación por plazo, que están en 20.1).
 
 | Acción | Solicitante | Revisor |
 |---|---|---|
 | Registrarse y crear equipo | Público | Público |
-| Generar y ver códigos de invitación | No | Sí |
 | Crear una petición | Sí | Sí |
 | Ver el listado | Solo las suyas | Las suyas y las del equipo enviadas alguna vez (`enviada_en` no nulo) |
 | Ver el detalle, el historial, las decisiones y la exportación | Solo de las suyas | De las suyas y de las del equipo enviadas alguna vez |
@@ -471,7 +474,7 @@ Confirmada por el autor, incluido el plazo de autoaprobación de 7 días, y actu
 | Enviar a revisión, cancelar o retirar | Autor | Autor |
 | Pedir criterios o hipótesis a la IA en modo revisor | No | Peticiones en lista para revisión sobre las que puede decidir, sobre la última versión |
 | Ver la salida compuesta y editar la salida final | No | Peticiones en lista para revisión sobre las que puede decidir; la edición se guarda solo al aceptar |
-| Aceptar, devolver o rechazar | No | Sí, salvo sus propias peticiones; excepción: único revisor o más de 7 días desde el último envío a revisión, con `motivo_autodecision` |
+| Aceptar, devolver o rechazar | No | Sí, salvo sus propias peticiones; excepción: único revisor, con `motivo_autodecision` |
 | Gestionar miembros (quitar, cambiar rol) | No | No (fuera del MVP; siempre hay al menos un revisor) |
 
 No existe un rol que vea datos de varios equipos. Un recurso que el usuario no puede ver responde siempre 404, sea de otro equipo o del propio.
@@ -533,19 +536,15 @@ Valores genéricos y razonables para empezar. **Se ajustan durante la implementa
 | Ámbito | Valor inicial |
 |---|---|
 | Contraseña | Mínimo 10 caracteres |
-| Intentos de inicio de sesión | 5 fallidos por email y dirección en 15 minutos; después, bloqueo temporal de 15 minutos (respuesta 429) |
-| Intentos de registro y de códigos de invitación | 5 fallidos por dirección en 15 minutos; después, bloqueo temporal de 15 minutos (respuesta 429) |
 | Duración de la sesión | 8 horas desde el inicio de sesión, sin renovación con la actividad; después hay que volver a iniciar sesión |
-| Invitaciones | Caducan a los 7 días; un solo uso; código aleatorio de al menos 128 bits |
 | Título | Hasta 120 caracteres |
 | Texto en bruto | Hasta 10.000 caracteres |
 | Campos de texto y aclaraciones | Hasta 2.000 caracteres cada uno |
 | Comprobación TEXTO | Mínimo 10 caracteres (`minCaracteres`), sin valores de relleno |
 | Fecha de referencia | Fecha actual en la zona horaria Europe/Madrid |
 | Listado de peticiones | 20 por página |
-| Autoaprobación por plazo | 7 días en «lista para revisión» |
 | Sugerencias de IA | Hasta 10 intentos por usuario y hora, 100 por equipo y día y 200 por instalación y día (este último, configurable por variable de entorno). «Hora» son los últimos 60 minutos, en ventana deslizante; «día» es el día natural en Europe/Madrid. Cuentan los intentos, incluidos los descartados. Al superar un límite, la API responde 429 sin llamar al proveedor y sin guardar nada |
-| Contadores de los límites | Los de la IA se calculan contando filas de `SUGERENCIA_IA`, que ya guardan cada intento. Los de inicio de sesión, registro y códigos de invitación se guardan en memoria: válido con una sola instancia del backend; se reinician al reiniciar el servidor |
+| Contadores de los límites | Los de la IA se calculan contando filas de `SUGERENCIA_IA`, que ya guardan cada intento. Los contadores en memoria del acceso están en 20.1 |
 | Espera máxima a la IA | 60 segundos en total por llamada, reintentos incluidos, sin streaming en el MVP. Medido: con Sonnet 5.5 `low`, la llamada más lenta tardó 3,6 s (12.2) |
 | Reintentos del SDK (`maxRetries`) | 1, dentro de los 60 segundos totales (medido, 12.2) |
 | Límite de salida de la IA (`max_tokens`) | 8.000 (medido: con Sonnet 5.5 `low`, la salida media fue de unos 300 tokens, 12.2). Es un tope, no un consumo: si la salida lo alcanza queda incompleta y se descarta, y el razonamiento del modelo cuenta dentro de él |
@@ -704,7 +703,7 @@ Reglas comunes:
 
 | Ámbito | Requisito |
 |---|---|
-| Seguridad | Contraseñas con hash; límite de intentos; aislamiento por equipo y dentro del equipo con un mecanismo único de acceso a datos (ver 10.3); sesiones en servidor como se indica en la sección 14 |
+| Seguridad | Contraseñas con hash; aislamiento por equipo y dentro del equipo con un mecanismo único de acceso a datos (ver 10.3); sesiones en servidor como se indica en la sección 14 |
 | Privacidad | Solo se guardan los datos mínimos; aviso de envío al proveedor de IA; política de eliminación por definir |
 | Fiabilidad | La evaluación por reglas es determinista y repetible con la misma fecha de referencia; el fallo de la IA no bloquea el flujo |
 | Trazabilidad | Cada análisis guarda sus resultados de regla y el hash del catálogo; cada sugerencia guarda el modo, el proveedor y la versión del prompt; cada cambio de estado queda en `TRANSICION` |
@@ -720,7 +719,6 @@ erDiagram
     EQUIPO ||--o{ MEMBRESIA : tiene
     USUARIO ||--o{ MEMBRESIA : pertenece
     USUARIO ||--o{ SESION : abre
-    EQUIPO ||--o{ INVITACION : emite
     EQUIPO ||--o{ PETICION : recibe
     USUARIO ||--o{ PETICION : crea
     PETICION ||--|{ VERSION_PETICION : tiene
@@ -761,16 +759,6 @@ erDiagram
         datetime creada_en
         datetime caduca_en
         datetime cerrada_en "nullable"
-    }
-    INVITACION {
-        uuid id PK
-        uuid equipo_id FK
-        uuid creada_por FK
-        string codigo UK "aleatorio, al menos 128 bits"
-        string rol "SOLICITANTE | REVISOR"
-        datetime caduca_en
-        datetime usada_en "nullable"
-        uuid usada_por FK "nullable"
     }
     PETICION {
         uuid id PK
@@ -842,7 +830,7 @@ erDiagram
         string resultado "ACEPTADA | DEVUELTA | RECHAZADA"
         text comentario "nullable; obligatorio al devolver y al rechazar"
         json salida_final "nullable; obligatoria al aceptar: titulo, descripcion, criterios"
-        string motivo_autodecision "nullable: UNICO_REVISOR | PLAZO"
+        string motivo_autodecision "nullable: UNICO_REVISOR; PLAZO reservado"
         datetime decidida_en
     }
     TRANSICION {
@@ -883,7 +871,6 @@ Notas del modelo:
 - **Concurrencia:** `numero` es único por petición. Al guardar, el cliente indica sobre qué número trabaja; si ya hay uno posterior, la API responde con un conflicto y no crea la versión. Las transiciones de estado son atómicas (ver 6.1).
 - **Pertenencia:** `MEMBRESIA` relaciona usuario y equipo con un rol. El esquema admite varias por usuario, con la pareja (`usuario_id`, `equipo_id`) única; el MVP aplica una por usuario (RF-29).
 - **Sesión:** `SESION` guarda el hash del token de sesión (nunca el token), el equipo activo y la caducidad (ver 14). Cerrar sesión rellena `cerrada_en`. No es una tabla de historial: no está entre las de solo añadir.
-- **Invitación:** al registrarse con un código, `usada_en` y `usada_por` se rellenan con `UPDATE … WHERE codigo = :codigo AND usada_en IS NULL AND caduca_en > ahora`, en la misma transacción que crea el usuario y la membresía; si no afecta a ninguna fila, el registro falla.
 - **Decisión:** referencia la versión decidida. Al aceptar guarda siempre `salida_final`, que es lo que se exporta. `motivo_autodecision` es nulo salvo cuando el revisor decide sobre su propia petición.
 - **Sugerencia:** `solicitada_por` permite aplicar los límites por usuario, y `modo` distingue las peticiones del autor y del revisor.
 - Las preguntas de plantilla **no son una tabla**: son `RESULTADO_REGLA.pregunta` de las reglas no cumplidas. Las respuestas a preguntas de la IA se guardan en `ACLARACION`.
@@ -912,7 +899,7 @@ flowchart LR
 
 | Componente | Responsabilidad |
 |---|---|
-| Proxy de entrada | Sirve el frontend y reenvía las llamadas de la API, de modo que navegador, frontend y API comparten origen (así no hace falta habilitar CORS para la cabecera `Authorization`). Escribe la dirección del cliente en `X-Forwarded-For`; el backend solo confía en esa cabecera cuando la petición llega del proxy. Su tiempo de espera hacia el backend es mayor que la espera total de la IA (por ejemplo, 90 s frente a 60 s), para no cortar con un 504 una respuesta que el backend aún está guardando |
+| Proxy de entrada | Sirve el frontend y reenvía las llamadas de la API, de modo que navegador, frontend y API comparten origen (así no hace falta habilitar CORS para la cabecera `Authorization`). Su tiempo de espera hacia el backend es mayor que la espera total de la IA (por ejemplo, 90 s frente a 60 s), para no cortar con un 504 una respuesta que el backend aún está guardando |
 | Frontend (React + Vite) | Alta de peticiones, campos, reglas y puntuación, sugerencias, historial, revisión y exportación |
 | Backend (NestJS) | API, autenticación, sesiones, permisos por rol, aislamiento por equipo, flujo de estados |
 | Motor de reglas | Interpreta las definiciones de reglas (configuración tipada leída por una interfaz) y evalúa los campos de cada versión con una fecha de referencia recibida como parámetro; no depende de la IA, de la red ni del reloj |
@@ -939,9 +926,7 @@ Rutas bajo `/v1`. Es un esbozo para dimensionar el backend; **el README document
 | Método y ruta | Qué hace |
 |---|---|
 | `POST /auth/registro` | Crea usuario (nombre, email, contraseña), equipo (nombre) y membresía de revisor |
-| `POST /auth/registro-invitado` | Crea usuario y membresía con un código de invitación, y marca el código como usado en la misma transacción |
 | `POST /auth/login`, `POST /auth/logout`, `GET /auth/yo` | Sesión en servidor. `login` devuelve el token de sesión, que el frontend guarda en `localStorage` y envía en la cabecera `Authorization`; `logout` invalida la sesión en el servidor y el frontend borra el token; `yo` devuelve el usuario, el equipo activo y el rol, de modo que el frontend los recupera también tras recargar la página |
-| `POST /equipo/invitaciones`, `GET /equipo/invitaciones` | Genera un código y lista los del equipo con su estado (revisor) |
 | `GET /reglas?tipo=` | Definiciones de reglas de un tipo |
 | `GET /peticiones?estado=&tipo=` | Listado según permisos (RF-23) |
 | `POST /peticiones` | Crea la petición con la primera versión y su análisis |
@@ -956,14 +941,13 @@ Rutas bajo `/v1`. Es un esbozo para dimensionar el backend; **el README document
 | `GET /peticiones/:id/exportacion` | Texto exportable de una petición aceptada |
 
 ### 10.5 Mapa de pantallas
-1. **Acceso:** registro (nombre, email, contraseña y nombre del equipo), inicio de sesión y registro con código de invitación.
+1. **Acceso:** registro (nombre, email, contraseña y nombre del equipo) e inicio de sesión.
 2. **Listado de peticiones:** filtros por estado y tipo; indicador «con carencias» o «completa».
 3. **Nueva petición:** título, tipo, origen y texto en bruto (opcional).
 4. **Detalle y edición:** formulario dinámico por campos, panel de reglas con su resultado y puntuación, avisos de términos vagos, sugerencias de la IA (aceptar o ignorar, con la etiqueta «Simulado» cuando proceda), aclaraciones, decisiones con su comentario, y botones de guardar, enviar, retirar o cancelar.
 5. **Historial de versiones:** evolución de la puntuación y de las reglas que fallaban.
 6. **Revisión:** salida compuesta, petición de criterios o hipótesis a la IA, edición de la salida final (título, descripción y criterios o hipótesis) y decisión con comentario.
 7. **Exportación:** texto listo para copiar.
-8. **Invitaciones** (revisor): generar y ver códigos.
 
 ### 10.6 Semántica de errores (tabla única)
 
@@ -971,13 +955,13 @@ Los códigos de error aparecen repartidos por el documento; esta tabla los reún
 
 | Código | Cuándo | Ejemplos |
 |---|---|---|
-| **400** | Entrada inválida al guardar o al llamar | Clave de campo desconocida; OPCION fuera de lista; modo autor **sin texto en bruto** (no guarda nada, no cuenta para límites); email ya registrado en el registro (mensaje genérico); código de invitación inválido, usado o caducado (mensaje genérico, sin distinguir la causa) |
+| **400** | Entrada inválida al guardar o al llamar | Clave de campo desconocida; OPCION fuera de lista; modo autor **sin texto en bruto** (no guarda nada, no cuenta para límites); email ya registrado en el registro (mensaje genérico) |
 | **401** | Sin sesión, con la sesión caducada (8 horas, 6.9) o con credenciales incorrectas | Cualquier ruta protegida sin la cabecera `Authorization` o con un token de sesión no válido, cerrado o caducado; credenciales incorrectas en el inicio de sesión (mensaje genérico) |
 | **403** | Acción no permitida sobre un recurso que el usuario sí puede ver | Un solicitante intenta decidir sobre su propia petición; un revisor pide sugerencias en modo revisor o decide sobre una petición sobre la que no puede decidir (RF-20) |
 | **404** | Recurso que el usuario no puede ver | Petición de otro equipo; petición del propio equipo que no puede ver (RF-23). Siempre 404, nunca 403, para no filtrar existencia |
 | **409** | Conflicto de versión o de estado | Guardar sobre una versión que ya no es la última; enviar o decidir sobre una versión superada; dos decisiones simultáneas; transición cuyo estado de origen ya cambió; decidir con un `enviada_en` que ya no es el vigente (RF-20); acción que el estado actual no permite, como pedir sugerencias en modo autor con la petición en lista para revisión o cualquier acción del autor sobre una petición aceptada, rechazada o cancelada |
 | **422** | La petición no cumple el umbral para enviarse a revisión | Envío con alguna regla obligatoria aplicable en «no cumple» (RF-19) |
-| **429** | Límite de uso superado | Cuotas de IA por usuario y hora, equipo y día o instalación y día (no llama al proveedor ni guarda sugerencia); bloqueo temporal tras 5 intentos fallidos de inicio de sesión, registro o código de invitación (6.9) |
+| **429** | Límite de uso superado | Cuotas de IA por usuario y hora, equipo y día o instalación y día (no llama al proveedor ni guarda sugerencia) |
 
 **Regla general para acciones no permitidas.** 403 cuando el usuario no puede hacerlo por su rol o por su relación con la petición, en cualquier estado; 409 cuando su rol lo permitiría, pero el estado actual de la petición no. Se comprueba en este orden: primero la visibilidad (404), después el rol o la relación (403) y por último el estado (409), de modo que, si fallan varias, se responde con la primera.
 
@@ -1008,9 +992,9 @@ Las versiones concretas se fijarán al iniciar el repositorio.
 
 | Nivel | Qué cubre | Ejemplos |
 |---|---|---|
-| Unitarios | Motor de reglas, comprobaciones, validación de campos, estados y composición de salida | Cada tipo de comprobación con casos que cumplen y no cumplen (6.5), incluida `noFutura` con la fecha de referencia fijada; reglas condicionales («no aplica»); cada regla del catálogo por defecto (RI y RC), con su pregunta de plantilla y con las etiquetas de sus opciones (6.10); el motor funciona igual con una fuente de reglas en memoria distinta de la de configuración (depende solo de la interfaz); los códigos de regla son únicos en todo el catálogo, las claves de campo son únicas por (`tipoPeticion`, `campoClave`) y ambos coinciden con la copia guardada en el repositorio (estabilidad); el hash del catálogo cambia si cambia el catálogo; validación al guardar (clave desconocida, OPCION inválida, normalización de fecha, cadena vacía); términos vagos con y sin cifra; cálculo de la puntuación y su caso límite, y la condición de «completa»; cada transición de estado permitida y cada prohibida; matriz de permisos; autoaprobación con su `motivo_autodecision` (único revisor, y por plazo de 7 días con un reloj inyectable en el test, sin esperar); las plantillas de salida producen el texto esperado sin IA, con etiquetas de OPCION, sin campos «no aplica» y con las aclaraciones de todas las versiones; validación de los esquemas de los dos modos de la IA, incluida clave desconocida y opción fuera de lista |
-| Integración | API + base de datos real de prueba | Registro (con nombre de usuario y de equipo) e invitación con rol; un código usado en dos registros simultáneos solo prospera una vez; límite de intentos de registro y de códigos; registro con email existente (mensaje genérico); restricción de una membresía por usuario; sesión en servidor: inicio, cierre que la invalida, caducidad a las 8 horas aunque haya actividad (con reloj inyectable) y equipo activo igual a la membresía más antigua; cabecera `Authorization` (sin ella, con un token inventado o con el de una sesión cerrada o caducada, 401); límite de intentos por dirección detrás del proxy; la API sirve las definiciones de reglas; versionado y conflicto de versión concurrente; transiciones concurrentes: dos decisiones simultáneas producen una decisión y un 409, y un envío cruzado con un guardado no deja en revisión una versión incompleta; retirar, editar y reenviar entre la lectura y la decisión da 409, y también retirar, añadir una aclaración y reenviar sin versión nueva (`enviada_en` distinto); pedir sugerencias en un estado que no lo permite da 409, y con un rol que no lo permite, 403; cada transición deja su fila en `TRANSICION`; datos solo de añadir: los disparadores rechazan `UPDATE` y `DELETE` (si se recortan, se comprueba que no hay métodos de modificación); cada resultado guarda la copia de la regla y no depende de ninguna tabla de reglas; flujo de estados con permisos; sugerencias y aclaraciones sobre una versión que no es la última dan 409; una petición sin texto en bruto se crea y se completa a mano, y el modo autor de la IA sobre ella se rechaza sin contar para los límites; **aislamiento entre equipos en todos los endpoints**, que falla si hay una ruta sin registrar, y con un usuario de dos membresías; **segunda dimensión** dentro del equipo (solicitante sobre petición ajena, revisor sobre borrador nunca enviado), siempre 404; el equipo activo de la sesión determina los datos; el fallo de la IA no bloquea el flujo, incluido el tiempo agotado (descartada con `TIEMPO_AGOTADO` y tokens a null); límites de IA por usuario, por equipo y global, contados desde `SUGERENCIA_IA` en los últimos 60 minutos y por día natural en Europe/Madrid (con reloj inyectable), con 429 al superarlos sin llamar al proveedor ni guardar sugerencia; la exportación usa la `salida_final` de la aceptación; datos de demostración: sin la variable de entorno, el arranque no crea usuarios de demostración, y con ella, ejecutar el script dos veces no duplica nada |
-| E2E | Flujo completo en navegador, en dos recorridos con equipos distintos | (a) **Equipo con un solo revisor:** registrarse → pegar una petición → ver reglas fallidas y preguntas → pedir sugerencias a la IA (modo autor) → rellenar campos → enviar a revisión → aceptar como único revisor (`motivo_autodecision` = `UNICO_REVISOR`) → exportar. (b) **Equipo con dos revisores:** el fundador invita a un segundo revisor → el fundador crea una petición, la completa y la envía → el segundo revisor la devuelve con comentario → el autor ve el comentario, corrige y reenvía → el segundo revisor pide criterios a la IA (modo revisor) → el segundo revisor la acepta → exportar. En ambos, la etiqueta «Simulado» es visible en las sugerencias |
+| Unitarios | Motor de reglas, comprobaciones, validación de campos, estados y composición de salida | Cada tipo de comprobación con casos que cumplen y no cumplen (6.5), incluida `noFutura` con la fecha de referencia fijada; reglas condicionales («no aplica»); cada regla del catálogo por defecto (RI y RC), con su pregunta de plantilla y con las etiquetas de sus opciones (6.10); el motor funciona igual con una fuente de reglas en memoria distinta de la de configuración (depende solo de la interfaz); los códigos de regla son únicos en todo el catálogo, las claves de campo son únicas por (`tipoPeticion`, `campoClave`) y ambos coinciden con la copia guardada en el repositorio (estabilidad); el hash del catálogo cambia si cambia el catálogo; validación al guardar (clave desconocida, OPCION inválida, normalización de fecha, cadena vacía); términos vagos con y sin cifra; cálculo de la puntuación y su caso límite, y la condición de «completa»; cada transición de estado permitida y cada prohibida; matriz de permisos; autoaprobación del único revisor con su `motivo_autodecision`; las plantillas de salida producen el texto esperado sin IA, con etiquetas de OPCION, sin campos «no aplica» y con las aclaraciones de todas las versiones; validación de los esquemas de los dos modos de la IA, incluida clave desconocida y opción fuera de lista |
+| Integración | API + base de datos real de prueba | Registro (con nombre de usuario y de equipo); registro con email existente (mensaje genérico); restricción de una membresía por usuario; sesión en servidor: inicio, cierre que la invalida, caducidad a las 8 horas aunque haya actividad (con reloj inyectable) y equipo activo igual a la membresía más antigua; cabecera `Authorization` (sin ella, con un token inventado o con el de una sesión cerrada o caducada, 401); la API sirve las definiciones de reglas; versionado y conflicto de versión concurrente; transiciones concurrentes: dos decisiones simultáneas producen una decisión y un 409, y un envío cruzado con un guardado no deja en revisión una versión incompleta; retirar, editar y reenviar entre la lectura y la decisión da 409, y también retirar, añadir una aclaración y reenviar sin versión nueva (`enviada_en` distinto); pedir sugerencias en un estado que no lo permite da 409, y con un rol que no lo permite, 403; cada transición deja su fila en `TRANSICION`; datos solo de añadir: los disparadores rechazan `UPDATE` y `DELETE` (si se recortan, se comprueba que no hay métodos de modificación); cada resultado guarda la copia de la regla y no depende de ninguna tabla de reglas; flujo de estados con permisos; sugerencias y aclaraciones sobre una versión que no es la última dan 409; una petición sin texto en bruto se crea y se completa a mano, y el modo autor de la IA sobre ella se rechaza sin contar para los límites; **aislamiento entre equipos en todos los endpoints**, que falla si hay una ruta sin registrar, y con un usuario de dos membresías; **segunda dimensión** dentro del equipo (solicitante sobre petición ajena, revisor sobre borrador nunca enviado), siempre 404; el equipo activo de la sesión determina los datos; el fallo de la IA no bloquea el flujo, incluido el tiempo agotado (descartada con `TIEMPO_AGOTADO` y tokens a null); límites de IA por usuario, por equipo y global, contados desde `SUGERENCIA_IA` en los últimos 60 minutos y por día natural en Europe/Madrid (con reloj inyectable), con 429 al superarlos sin llamar al proveedor ni guardar sugerencia; la exportación usa la `salida_final` de la aceptación; datos de demostración: sin la variable de entorno, el arranque no crea usuarios de demostración, y con ella, ejecutar el script dos veces no duplica nada |
+| E2E | Flujo completo en navegador, en dos recorridos con equipos distintos | (a) **Equipo con un solo revisor:** registrarse → pegar una petición → ver reglas fallidas y preguntas → pedir sugerencias a la IA (modo autor) → rellenar campos → enviar a revisión → aceptar como único revisor (`motivo_autodecision` = `UNICO_REVISOR`) → exportar. (b) **Equipo con dos revisores (usuarios de demostración):** el fundador crea una petición, la completa y la envía → el segundo revisor la devuelve con comentario → el autor ve el comentario, corrige y reenvía → el segundo revisor pide criterios a la IA (modo revisor) → el segundo revisor la acepta → exportar. En ambos, la etiqueta «Simulado» es visible en las sugerencias |
 
 **Sesión:** desde la versión 1.7 el token viaja en la cabecera `Authorization` (sección 14), así que no hay pruebas de CSRF; las de inicio, cierre y caducidad no cambian.
 
@@ -1058,7 +1042,7 @@ No incluye despliegue ni llamadas al proveedor real.
 ## 13. Ejecución en local y despliegue
 
 - **Ejecución en local (requisito de la entrega final):** `docker compose up` levanta base de datos, backend, frontend y proxy de entrada, **sin necesidad de clave de IA**. Se documenta en una guía de arranque rápido, **comprobada en un directorio limpio antes de entregar**.
-- **Datos de demostración (para el evaluador):** un script de datos iniciales crea un equipo ficticio con un revisor fundador, un segundo revisor y un solicitante, y tres peticiones en estados distintos (un borrador con reglas que no se cumplen, una lista para revisión y una aceptada). El segundo revisor permite recorrer la devolución sin caer en la autodecisión. Los datos se crean **a través de los servicios del dominio**, no con inserciones directas, para que versiones, análisis, transiciones y decisiones (con su `salida_final` en la aceptada) sean coherentes con el catálogo y con 6.1. El script se puede ejecutar varias veces: si los datos ya existen, no crea nada nuevo. Los emails usan un dominio reservado (`.example`) y las contraseñas cumplen la política de 6.9. Solo se cargan si lo activa una variable de entorno (sección 14); la guía de arranque rápido indica cómo. **Desde la Entrega 2**, el README incluye las credenciales de prueba de esos usuarios y los flujos que debe verificar el evaluador, tomados de los recorridos E2E de 12.1: el recorrido (a), que exige un equipo con un solo revisor, se hace registrando un equipo nuevo; el (b), con los usuarios de demostración.
+- **Datos de demostración (para el evaluador):** un script de datos iniciales crea un equipo ficticio con un revisor fundador, un segundo revisor y un solicitante, y tres peticiones en estados distintos (un borrador con reglas que no se cumplen, una lista para revisión y una aceptada). El segundo revisor permite recorrer la devolución sin caer en la autodecisión. Los datos se crean **a través de los servicios del dominio**, no con inserciones directas, para que versiones, análisis, transiciones y decisiones (con su `salida_final` en la aceptada) sean coherentes con el catálogo y con 6.1. El script se puede ejecutar varias veces: si los datos ya existen, no crea nada nuevo. Los emails usan un dominio reservado (`.example`) y las contraseñas cumplen la política de 6.9. Solo se cargan si lo activa una variable de entorno (sección 14); la guía de arranque rápido indica cómo. **Desde la Entrega 2**, el README incluye las credenciales de prueba de esos usuarios y los flujos que debe verificar el evaluador, tomados de los recorridos E2E de 12.1: el recorrido (a), que exige un equipo con un solo revisor, se hace registrando un equipo nuevo; el (b), con los usuarios de demostración. Desde la versión 1.10, sin invitaciones, los usuarios de demostración son la única forma de tener un equipo con varias personas, así que son imprescindibles y no un complemento.
 - **Proveedor de IA:** el simulado es el modo por defecto. El real es una opción conectable, mediante variables de entorno descritas en un archivo de ejemplo versionado; la clave nunca se versiona.
 - **Material de evidencia:** capturas, vídeo o respuestas guardadas indican si proceden del proveedor simulado o del real, para no presentar respuestas simuladas como las de un modelo. La propia interfaz muestra la etiqueta «Simulado» (7.3).
 - **Despliegue:** la entrega final **no necesita URL pública** (confirmado por el autor). Se documenta cómo se llevaría a un servidor, sin ejecutarlo.
@@ -1069,8 +1053,8 @@ No incluye despliegue ni llamadas al proveedor real.
 |---|---|
 | Contraseñas | Almacenadas con hash Argon2id; nunca en texto plano |
 | Sesiones (decidido en la versión 1.7) | **Sesión en servidor** (tabla `SESION`): al iniciar sesión se crea una sesión con un token aleatorio que el frontend guarda en `localStorage` y envía en la cabecera `Authorization` (`Bearer`) en cada petición; en la base de datos solo se guarda su hash. Caduca a las 8 horas desde el inicio de sesión, sin renovación con la actividad, y cerrar sesión la invalida en el servidor. Lleva el equipo activo: al iniciar sesión, el de la membresía más antigua. Como el token no viaja en una cookie, no hace falta protección CSRF. Frontend y backend comparten origen mediante el proxy de entrada, en desarrollo y en Docker Compose, así que no se habilita CORS. **Riesgo aceptado:** un script malicioso (XSS) que llegara a ejecutarse en la página podría leer el token, algo que una cookie `HttpOnly` impediría. Se acepta porque el sistema se ejecuta solo en local y la planificación va justa: la cookie con CSRF añadía trabajo y pruebas sin cambiar las garantías de la sesión en el servidor. Lo reduce lo que ya está en el diseño: React escapa el contenido por defecto y el frontend no inserta HTML sin escapar; el texto de las peticiones y la salida de la IA se tratan como datos; y solo se muestran como enlace las URL http o https. **Mejora anotada, fuera del MVP:** una cabecera de política de seguridad de contenido (CSP) en el proxy |
-| Límite de intentos | Inicio de sesión por email y dirección; registro y códigos de invitación por dirección (6.9). La dirección del cliente se toma de `X-Forwarded-For`, escrita por el proxy de entrada, en el que el backend confía como único proxy. Estos contadores se guardan en memoria: es válido con una sola instancia del backend y se reinician al reiniciar el servidor. Los límites de la IA no usan memoria: se calculan contando filas de `SUGERENCIA_IA` (6.9) |
-| Enumeración de cuentas | Ante un email ya registrado, el registro responde 400 con un mensaje genérico (10.6); ante credenciales incorrectas, el inicio de sesión responde 401 con un mensaje genérico. Sin verificación por email no se puede evitar del todo que se deduzca si una cuenta existe, porque el registro o sale bien o falla: es un **riesgo aceptado** en el MVP, frenado por el límite de intentos |
+| Límite de intentos | **Fuera del MVP desde la versión 1.10** (20.1). Sin él, el inicio de sesión no tiene freno contra la fuerza bruta: es un **riesgo aceptado** porque el sistema solo se ejecuta en local. Los límites de la IA no usan memoria: se calculan contando filas de `SUGERENCIA_IA` (6.9) |
+| Enumeración de cuentas | Ante un email ya registrado, el registro responde 400 con un mensaje genérico (10.6); ante credenciales incorrectas, el inicio de sesión responde 401 con un mensaje genérico. Sin verificación por email no se puede evitar del todo que se deduzca si una cuenta existe, porque el registro o sale bien o falla: es un **riesgo aceptado** en el MVP, sin el freno del límite de intentos (20.1), porque solo se ejecuta en local |
 | Aislamiento de equipos | Repositorios con contexto de equipo obligatorio, tomado de la sesión, y un test que recorre todos los endpoints, falla si hay rutas no registradas y cubre también el acceso dentro del equipo; respuesta 404 (ver 10.3) |
 | Permisos | La matriz de 6.7 se aplica en el backend y se comprueba con tests |
 | Entrada no confiable | El texto de la petición, los campos y las aclaraciones se tratan como datos, con límite de longitud y delimitados cuando se envían a la IA |
@@ -1078,7 +1062,6 @@ No incluye despliegue ni llamadas al proveedor real.
 | Enlaces | Solo se muestran como enlace los de esquema http o https |
 | Validación de entrada | En todos los endpoints |
 | Secretos | Clave del proveedor de IA fuera del repositorio, también en `scripts/spike/` |
-| Códigos de invitación | Aleatorios de al menos 128 bits, de un solo uso con marcado atómico, con caducidad y límite de intentos. Un código inválido, usado o caducado responde 400 con un mensaje genérico, sin distinguir la causa (10.6) |
 | Datos | Solo peticiones ficticias en el repositorio, en las pruebas y en `scripts/spike/` |
 | Datos de demostración | Usuarios ficticios con contraseñas de prueba conocidas, publicadas en el README para el evaluador desde la Entrega 2 y válidas solo en local. Se guardan con el mismo hash que el resto y solo se cargan si lo activa una variable de entorno, nunca por defecto, para que no lleguen a un despliegue real (sección 13) |
 
@@ -1089,7 +1072,7 @@ Las **30 horas empiezan a contar desde el inicio del trabajo en el proyecto** (o
 | Entrega | Fecha | Horas | Contenido |
 |---|---|---|---|
 | 1. Documentación técnica | vie 4 dic 2026 | ~9 h | Repo y ramas (1,5 h); **cuenta y clave de Anthropic, subconjunto de evaluación con campos esperados, elección de modelo y esfuerzo midiendo con el script de `scripts/spike/`, en la rama `spike/medicion-ia`**, y comprobación inicial del esquema de campos, del prompt y de los tiempos (1,5 h); documentación: ficha, descripción, arquitectura, stack tecnológico, modelo de datos, historias de usuario y tickets (6 h) |
-| 2. Código funcional | vie 22 ene 2027 | ~11 h | Backend (6 h): cuentas, equipos y membresías, peticiones con versiones, motor que lee las definiciones de reglas tras una interfaz, estados y permisos, interfaz del proveedor de IA; frontend (4 h), con formularios dibujados desde las definiciones; integración (1 h). Docker Compose y CI incluidos (detalle en la oleada 1 de la sección 22) |
+| 2. Código funcional | vie 22 ene 2027 | ~11 h | Backend (6 h): registro, inicio de sesión y equipos con membresías (sin invitaciones ni límite de intentos, 20.1), peticiones con versiones, motor que lee las definiciones de reglas tras una interfaz, estados y permisos, interfaz del proveedor de IA; frontend (4 h), con formularios dibujados desde las definiciones; integración (1 h). Docker Compose y CI incluidos (detalle en la oleada 1 de la sección 22) |
 | Final | jue 11 feb 2027 | ~10 h | Tests de los tres niveles y resto del conjunto de evaluación (6 h); guía de ejecución local y apartado de despliegue (1,5 h); evidencia y cierre de `prompts.md` (2,5 h) |
 
 Criterios del plan:
@@ -1103,6 +1086,8 @@ Criterios del plan:
 **Presupuesto:** 30 horas de objetivo, más un margen de hasta 10 horas reservado al núcleo (motor de reglas, estados y transiciones atómicas, aislamiento, versiones y exportación). Es una estimación sin medir; las horas reales de la Entrega 1 se contrastarán con las 9 previstas y, si la desviación supera el 30 %, se replanifica. Orden de recorte cuando se agote el margen: (1) coherencia, título y criterios del modo revisor; (2) preguntas adicionales de la IA, y con ellas las aclaraciones (tabla, pantalla y apartado de la salida); (3) historial como lista simple; (4) E2E con un solo recorrido; (5) límite de IA solo global; (6) comparación de modelos y ajuste fino, manteniendo el adaptador del proveedor real; (7) toda la IA del producto, es decir, las historias deseables S1 y S2 (sección 5). Quitar el adaptador real solo se plantea si en el punto de control del 19 de enero (final de la Entrega 2) quedan menos horas que las necesarias para cerrar los tests. El paso (7) se plantea en ese punto de control o antes, si la medición del periodo de la Entrega 1 muestra que la IA no compensa. En ese caso, el paso (7) se aplica directamente, sin agotar antes los pasos (1) a (6). El criterio para decidir que la IA no compensa está en 12.2 (cuestión 24).
 
 El orden de construcción, en dos oleadas, está en la sección 22. El margen va aparte: no cambia la tabla del plan ni el total orientativo de 30 horas. Los disparadores de solo añadir (sección 9) quedan fuera de esa lista porque son lo primero que se recorta, antes que el paso (1), sin perder el modelo.
+
+**Efecto de la versión 1.10 (feedback de la Entrega 1).** El equipo evaluador advirtió que el plan de horas no sostenía todo lo que rodea al núcleo. Se sacan del MVP las invitaciones, el límite de intentos con `X-Forwarded-For` y la autoaprobación por plazo (20.1), y los usuarios de demostración pasan a ser la forma de tener un equipo con varias personas. El ahorro estimado es de alrededor de 1,5 h sobre las unas 15 h que suma la estimación pieza a pieza del plan de la Entrega 2 (estimación sin medir). La IA, ya medida, se protege: lo primero que se recortó fue la parte de cuentas, no la IA.
 
 Efecto de cada recorte sobre el resto del documento:
 - **Paso (1):** sin modo revisor, los criterios o hipótesis los escribe el revisor desde una lista vacía (6.8); RF-35 y la fila correspondiente de 6.7 quedan fuera. Sin coherencia ni título, el modo autor queda en relleno de campos y preguntas adicionales.
@@ -1184,7 +1169,7 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | Tipo de petición | No se cambia tras crearla |
 | Pertenencia | Modelo N:M con membresía; el MVP aplica una por usuario. La sesión lleva el equipo activo (al iniciar sesión, la membresía más antigua), para poder ampliar después sin rehacer el acceso a datos |
 | Permisos | Matriz de 6.7; el solicitante ve solo sus peticiones; el revisor ve las del equipo enviadas alguna vez, no los borradores ajenos nunca enviados; el revisor hace de administrador del equipo; no hay administrador de plataforma |
-| Autoaprobación | Un revisor no decide sobre sus propias peticiones salvo que sea el único o que lleven más de 7 días sin decisión (plazo confirmado por el autor); la decisión guarda `motivo_autodecision` |
+| Autoaprobación | Un revisor no decide sobre sus propias peticiones salvo que sea el único; la decisión guarda `motivo_autodecision` = `UNICO_REVISOR`. La autoaprobación por plazo de 7 días (confirmada por el autor) queda fuera del MVP desde la versión 1.10 (20.1) |
 | Comentarios de decisión | Obligatorios al devolver y al rechazar; opcionales al aceptar |
 | Sesión | En servidor (tabla `SESION`), con el token en `localStorage` enviado en la cabecera `Authorization` y proxy de mismo origen; sin CSRF. Decidido en la versión 1.7, cuando era la alternativa, con el riesgo de XSS aceptado (14) |
 | Aislamiento | Repositorios con contexto de equipo obligatorio y test por endpoint que falla si hay rutas sin registrar, con segunda dimensión dentro del equipo; siempre 404 |
@@ -1206,8 +1191,9 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | Sector | Neutro: equipos que desarrollan software de cualquier sector; sin términos, reglas ni ejemplos propios de un sector |
 | Nombre | Umbral, con eslogan y flujo en seis verbos |
 | Códigos de error | 400, 401, 403, 404, 409, 422 y 429, en la tabla única de 10.6; acciones no permitidas: 403 por el rol o la relación con la petición y 409 por el estado, en el orden 404, 403, 409 |
-| Autodecisión simultánea | Si coinciden único revisor y plazo, se guarda `UNICO_REVISOR` |
-| Construcción | Dos oleadas (sección 22). La 1, para la Entrega 2: núcleo y seguridad, incluidos el límite de intentos y la confianza en `X-Forwarded-For`. La 2, solo si hay horas y por prioridad: adaptador real de IA con sus cuotas de uso, E2E ampliado (recorrido (b) de 12.1; el (a) va en la 1) y disparadores de solo añadir |
+| Autodecisión simultánea | Sin el plazo (20.1) ya no hay coincidencia; si se reincorpora, gana `UNICO_REVISOR` |
+| Recorte de cuentas | Versión 1.10: invitaciones, límite de intentos con `X-Forwarded-For` y autoaprobación por plazo, fuera del MVP y en el roadmap, con su especificación conservada en 20.1. Los usuarios de demostración son la única vía para un equipo con varias personas |
+| Construcción | Dos oleadas (sección 22). La 1, para la Entrega 2: núcleo y seguridad (aislamiento y sesión en servidor), sin invitaciones, límite de intentos ni autoaprobación por plazo (20.1). La 2, solo si hay horas y por prioridad: adaptador real de IA con sus cuotas de uso, E2E ampliado (recorrido (b) de 12.1; el (a) va en la 1) y disparadores de solo añadir |
 
 ## 19. Cuestiones abiertas
 
@@ -1225,13 +1211,14 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 | 15 | Construcción del esquema de relleno de la IA a partir de las definiciones: 7.5 lo define como un objeto fijo por tipo con `additionalProperties: false`; confirmar en la comprobación inicial que funciona con el proveedor elegido | Diseño |
 | 16 | **Decidida:** los formularios se dibujan de forma dinámica desde las definiciones (opción primaria). Si el coste se descontrola, se pasa a formularios fijos, asumiendo reescribirlos cuando las reglas pasen a base de datos, y solo entonces se añade el test de coherencia (ver 12.1). El motor de reglas no se ve afectado en ningún caso | Diseño, resuelta |
 | 18 | **Decididas por el autor (versión 0.6):** un equipo por usuario en el MVP con equipo activo en la sesión; el solicitante ve solo sus peticiones; autoaprobación del único revisor; sesión con cookie y CSRF (alternativa: token en `localStorage`; en la versión 1.1, sesión en servidor; en la versión 1.7 se adopta la alternativa); aislamiento con repositorios y test por endpoint | Producto y seguridad, resuelta |
-| 19 | **Resuelta:** el plazo de autoaprobación por falta de decisión es de 7 días, asumiendo que pueden pasar peticiones sin aprobación cruzada | Producto, resuelta |
+| 19 | **Resuelta:** el plazo de autoaprobación por falta de decisión es de 7 días, asumiendo que pueden pasar peticiones sin aprobación cruzada. Desde la versión 1.10 queda fuera del MVP (20.1) | Producto, resuelta |
 | 20 | **Decididas por el autor (versión 1.1):** las 11 preguntas de la revisión crítica (origen de la salida, bucle con el revisor, aclaraciones en la salida, comentarios de decisión, visibilidad del revisor, sesión, tope global de IA, claves de campo, presupuesto, script de medición y nombre del equipo) | Producto, resuelta |
 | 21 | **Resuelta:** el texto en bruto es opcional al crear una petición; sin él, los campos se rellenan a mano (RF-16). El modo autor de la IA exige que haya texto (RF-05, RF-08) | Producto, resuelta |
 | 22 | **Resuelta:** la sesión dura 8 horas desde el inicio de sesión, sin renovación con la actividad (6.9, 14) | Seguridad, resuelta |
 | 23 | La plantilla inserta los campos tal cual y la frase de la historia puede quedar poco natural (ver 2.4); el revisor la ajusta antes de aceptar. Pendiente valorar ayudas en el formulario para que los campos se escriban pensando en la frase | Producto |
 | 24 | **Resuelta (18 de noviembre de 2026, antes de medir):** la IA compensa si alguna configuración, en tres ejecuciones por caso, tiene cero invenciones en CIFRA y FECHA_ABSOLUTA, al menos un 70 % de aciertos de relleno, ninguna llamada por encima de 60 s y un coste medio por llamada de 0,05 USD como máximo; si cumplen varias, la más barata (12.2 y 15). Aplicado el 18 de noviembre, con la desviación y la condición (4) descritas en 12.2 | Producto, resuelta |
 | 25 | La etiqueta de RI-06 («Comparativa con días o periodos anteriores») parece ambigua: en la medición, los cinco modelos la rellenaron en E1 con la evolución sin cifras. Valorar precisarla (por ejemplo, «con cifras de días o periodos anteriores») al completar el conjunto de evaluación, y comprobarlo con casos nuevos, no con los de la medición (12.2). En la versión 1.9 la etiqueta no cambia: la pregunta de RI-06 (6.10) pide el cambio respecto a un periodo normal, con cifras | Producto |
+| 26 | Reincorporación de lo recortado en la versión 1.10 (20.1): decidir cuándo y en qué orden. El límite de intentos y `X-Forwarded-For` van juntos. Sin el plazo, una petición propia de un revisor puede quedar sin decidir si el otro revisor no actúa | Producto, posterior |
 
 ## 20. Roadmap posterior al MVP
 
@@ -1249,6 +1236,150 @@ Revisados el 17 de octubre de 2026 mediante lectura de los repositorios (no se e
 12. Reabrir, duplicar o cambiar el tipo de una petición.
 13. Segunda implementación del proveedor de IA para un nivel gratuito o un modelo local (por ejemplo, mediante un punto de acceso compatible con OpenAI), para que cualquiera pueda probar la parte real sin una clave de pago. Habría que medir antes si la calidad de extracción en español es suficiente.
 14. Preguntas libres del revisor al solicitante, con su respuesta guardada como aclaración.
+15. Invitaciones por código con rol (RF-03 y RF-04), con su pantalla, su tabla y sus rutas (20.1).
+16. Límite de intentos de acceso y confianza en `X-Forwarded-For`, que van juntos (20.1).
+17. Autoaprobación por plazo de 7 días (20.1).
+
+### 20.1 Especificación conservada de lo recortado en la versión 1.10
+
+Tras el feedback de la Entrega 1 («luz amarilla»: el alcance no cabía en las horas), se sacan del MVP tres funciones de la parte de cuentas. **No se pierde nada:** aquí queda su especificación tal como estaba en la versión 1.9, copiada del propio documento, para poder reincorporarlas sin volver a tomar las decisiones. Los requisitos RF-03 y RF-04 conservan su número.
+
+| Función | Qué se hace en el MVP | Dónde estaba |
+|---|---|---|
+| Invitaciones por código con rol (RF-03, RF-04) | Los demás usuarios del equipo (otros revisores y solicitantes) llegan con los datos de demostración (13) | 3, 4.1, 5, 6.7, 6.9, 9, 10.4, 10.5, 10.6, 12.1, 14 y 22 |
+| Límite de intentos de acceso y confianza en `X-Forwarded-For` | Sin límite: el inicio de sesión no tiene freno contra la fuerza bruta, **riesgo aceptado** porque el sistema solo se ejecuta en local | 6.9, 10.2, 10.6, 12.1, 14 y 22 |
+| Autoaprobación por plazo de 7 días (`PLAZO`) | Solo queda la del único revisor (`UNICO_REVISOR`). Con más de un revisor, una petición propia espera a que decida otro | RF-20, 6.7, 6.9, 18, 19, 21.7 y 12.1 |
+
+**Cómo reincorporarlas** (en este orden de preferencia):
+1. **Invitaciones:** añadir la tabla `INVITACION` con una migración nueva, las dos rutas y las pantallas, y devolver RF-03 y RF-04 a su texto original. El recorrido E2E (b) puede volver a empezar por la invitación.
+2. **Límite de intentos y `X-Forwarded-For`:** van **juntos**. Sin la confianza en `X-Forwarded-For`, todos los usuarios llegan con la dirección del proxy y unos pocos fallos bloquearían a todo el mundo.
+3. **Plazo de 7 días:** devolver el motivo `PLAZO` a RF-20 (el valor sigue reservado en `motivo_autodecision`), los dos escenarios y el reloj inyectable en el test.
+
+#### A. Invitaciones por código
+
+Requisitos y modelo originales:
+
+> - **RF-03** Un revisor puede generar códigos de invitación con un rol asociado (solicitante o revisor) y ver los de su equipo con su estado.
+> - **RF-04** Una persona sin cuenta, con un código válido, puede registrarse con nombre, email y contraseña y unirse a ese equipo con ese rol. El código se marca como usado en la misma operación y no puede usarse dos veces, aunque haya dos registros simultáneos.
+> - **RF-29** En el MVP un usuario tiene como máximo una membresía. El registro con invitación solo admite emails nuevos; un usuario existente no puede unirse a otro equipo en el MVP. La sesión incluye el equipo activo (al iniciar sesión, el de la membresía más antigua), y todas las consultas lo toman de ella.
+
+Pertenencia y uso, tal como estaban en la sección 3, 4.1 y 5:
+
+> - **Administración:** el revisor hace de administrador del equipo: ve todas las peticiones del equipo que se han enviado a revisión alguna vez, invita y decide. Un borrador que nunca se ha enviado solo lo ve su autor. No existe un administrador de plataforma que vea los datos de varios equipos.
+> - **Creación:** quien se registra indica su nombre y el nombre del equipo, crea así un equipo nuevo y queda como revisor. Después invita a otras personas mediante un código que lleva asociado el rol.
+
+| Dónde | Texto original |
+|---|---|
+| 4.1, «Cuentas y equipos» | Registro e inicio de sesión con nombre, email y contraseña; creación de equipo con nombre; **invitación por código con rol (solicitante o revisor)** |
+| 5, historia H1 | Como revisor fundador, quiero crear mi equipo **e invitar a otras personas con un rol**, para trabajar con ellas en las peticiones. Requisitos: RF-01, RF-02, RF-03, RF-04, RF-29, RF-33 |
+
+**Entidad `INVITACION`** (sección 9; en el diagrama, la relación `EQUIPO ||--o{ INVITACION : emite`):
+
+| Atributo | Tipo | Clave | Nota |
+|---|---|---|---|
+| `id` | uuid | PK |  |
+| `equipo_id` | uuid | FK |  |
+| `creada_por` | uuid | FK |  |
+| `codigo` | string | UK | aleatorio, al menos 128 bits |
+| `rol` | string |  | SOLICITANTE o REVISOR |
+| `caduca_en` | datetime |  |  |
+| `usada_en` | datetime |  | nullable |
+| `usada_por` | uuid | FK | nullable |
+
+> - **Invitación:** al registrarse con un código, `usada_en` y `usada_por` se rellenan con `UPDATE … WHERE codigo = :codigo AND usada_en IS NULL AND caduca_en > ahora`, en la misma transacción que crea el usuario y la membresía; si no afecta a ninguna fila, el registro falla.
+
+**Permisos (6.7), valores (6.9) y seguridad (14):**
+
+| Acción | Solicitante | Revisor |
+|---|---|---|
+| Generar y ver códigos de invitación | No | Sí |
+
+| Ámbito | Valor inicial |
+|---|---|
+| Invitaciones | Caducan a los 7 días; un solo uso; código aleatorio de al menos 128 bits |
+
+| Medida | Descripción |
+|---|---|
+| Códigos de invitación | Aleatorios de al menos 128 bits, de un solo uso con marcado atómico, con caducidad y límite de intentos. Un código inválido, usado o caducado responde 400 con un mensaje genérico, sin distinguir la causa (10.6) |
+
+**Rutas (10.4) y pantalla (10.5):**
+
+| Método y ruta | Qué hace |
+|---|---|
+| `POST /auth/registro-invitado` | Crea usuario y membresía con un código de invitación, y marca el código como usado en la misma transacción |
+| `POST /equipo/invitaciones`, `GET /equipo/invitaciones` | Genera un código y lista los del equipo con su estado (revisor) |
+
+> Pantalla de acceso, tal como era: «registro (nombre, email, contraseña y nombre del equipo), inicio de sesión y **registro con código de invitación**».
+>
+> Pantalla 8, que desaparece: «**Invitaciones** (revisor): generar y ver códigos».
+
+**Errores (10.6):** el 400 incluía «código de invitación inválido, usado o caducado (mensaje genérico, sin distinguir la causa)».
+
+**Pruebas (12.1):**
+> Registro (con nombre de usuario y de equipo) e invitación con rol; un código usado en dos registros simultáneos solo prospera una vez; límite de intentos de registro y de códigos;
+>
+> (b) **Equipo con dos revisores:** el fundador invita a un segundo revisor → el fundador crea una petición, la completa y la envía → el segundo revisor la devuelve con comentario → el autor ve el comentario, corrige y reenvía → el segundo revisor pide criterios a la IA (modo revisor) → el segundo revisor la acepta → exportar.
+
+#### B. Límite de intentos de acceso y confianza en `X-Forwarded-For`
+
+| Ámbito | Valor inicial |
+|---|---|
+| Intentos de inicio de sesión | 5 fallidos por email y dirección en 15 minutos; después, bloqueo temporal de 15 minutos (respuesta 429) |
+| Intentos de registro y de códigos de invitación | 5 fallidos por dirección en 15 minutos; después, bloqueo temporal de 15 minutos (respuesta 429) |
+| Contadores de los límites | Los de la IA se calculan contando filas de `SUGERENCIA_IA`, que ya guardan cada intento. Los de inicio de sesión, registro y códigos de invitación se guardan en memoria: válido con una sola instancia del backend; se reinician al reiniciar el servidor |
+
+| Medida | Descripción |
+|---|---|
+| Límite de intentos | Inicio de sesión por email y dirección; registro y códigos de invitación por dirección (6.9). La dirección del cliente se toma de `X-Forwarded-For`, escrita por el proxy de entrada, en el que el backend confía como único proxy. Estos contadores se guardan en memoria: es válido con una sola instancia del backend y se reinician al reiniciar el servidor. Los límites de la IA no usan memoria: se calculan contando filas de `SUGERENCIA_IA` (6.9) |
+| Enumeración de cuentas | Ante un email ya registrado, el registro responde 400 con un mensaje genérico (10.6); ante credenciales incorrectas, el inicio de sesión responde 401 con un mensaje genérico. Sin verificación por email no se puede evitar del todo que se deduzca si una cuenta existe, porque el registro o sale bien o falla: es un **riesgo aceptado** en el MVP, frenado por el límite de intentos |
+
+**Proxy de entrada (10.2).** Texto original de la fila: «Escribe la dirección del cliente en `X-Forwarded-For`; el backend solo confía en esa cabecera cuando la petición llega del proxy.»
+
+**Errores (10.6):** el 429 incluía «bloqueo temporal tras 5 intentos fallidos de inicio de sesión, registro o código de invitación (6.9)».
+
+**Pruebas (12.1):** «límite de intentos por dirección detrás del proxy;» y «límite de intentos de registro y de códigos».
+
+**Orden de construcción (22), tal como estaba:**
+
+> 4. **Cuentas, equipos, invitaciones y sesión** (token en la cabecera `Authorization`), con el límite de intentos de inicio de sesión, registro y códigos de invitación, y la confianza en `X-Forwarded-For`.
+> - **Oleada 1 (Entrega 2):** motor de reglas, catálogo, modelo de datos, cuentas, equipos, invitaciones y sesión con el token en la cabecera `Authorization`, límite de intentos (inicio de sesión, registro y códigos de invitación) **junto con** la confianza en `X-Forwarded-For`, estados y transiciones, aislamiento, API, IA con el proveedor simulado, frontend, exportación, datos de demostración (sección 13) y el recorrido E2E (a) de 12.1. El límite de intentos y `X-Forwarded-For` van juntos porque, sin esa confianza, todos los usuarios llegan con la IP del proxy y unos pocos fallos bloquearían a todo el mundo.
+
+#### C. Autoaprobación por plazo de 7 días
+
+> - **RF-20** El revisor puede aceptar (comentario opcional), devolver (comentario obligatorio; la petición pasa a «devuelta» y vuelve a ser editable) o rechazar (comentario obligatorio) una petición en lista para revisión. Un revisor no puede decidir sobre sus propias peticiones, salvo que sea el único revisor del equipo **o que hayan pasado más de 7 días desde el último envío a revisión (`enviada_en`) sin decisión**; en ambos casos la decisión guarda el motivo (`motivo_autodecision`: `UNICO_REVISOR` o `PLAZO`), sea cual sea el resultado. Si se cumplen las dos condiciones a la vez, se guarda `UNICO_REVISOR`. Así ninguna petición queda bloqueada indefinidamente. Como el envío, la decisión indica el número de la versión que el revisor ha visto; si ya no es la última (por ejemplo, porque el autor la retiró, la editó y la reenvió), se rechaza con un conflicto. Indica también el `enviada_en` del envío que ha visto: si la petición se ha retirado y reenviado desde entonces, aunque no haya versión nueva (por ejemplo, porque el autor añadió una aclaración, que no crea versión), también se rechaza con un conflicto.
+
+| Acción | Solicitante | Revisor |
+|---|---|---|
+| Aceptar, devolver o rechazar | No | Sí, salvo sus propias peticiones; excepción: único revisor o más de 7 días desde el último envío a revisión, con `motivo_autodecision` |
+
+| Ámbito | Valor inicial |
+|---|---|
+| Autoaprobación por plazo | 7 días en «lista para revisión» |
+
+| Decisión | Detalle |
+|---|---|
+| Autoaprobación | Un revisor no decide sobre sus propias peticiones salvo que sea el único o que lleven más de 7 días sin decisión (plazo confirmado por el autor); la decisión guarda `motivo_autodecision` |
+| Autodecisión simultánea | Si coinciden único revisor y plazo, se guarda `UNICO_REVISOR` |
+
+Cuestión 19, original: «el plazo de autoaprobación por falta de decisión es de 7 días, asumiendo que pueden pasar peticiones sin aprobación cruzada» (resuelta).
+
+En el modelo de datos (9), `motivo_autodecision` conserva el valor `PLAZO`, reservado, para no tener que migrar al reincorporarlo. En 12.1, la prueba original era: «autoaprobación con su `motivo_autodecision` (único revisor, y por plazo de 7 días con un reloj inyectable en el test, sin esperar)».
+
+**Escenarios originales (21.7).** Llevan «recortado» en el título para que no cuenten como pendientes de cubrir.
+
+```gherkin
+Escenario recortado: Autoaprobación por plazo de 7 días                            # RF-20 (PLAZO)
+  Dado un equipo con más de un revisor
+  Y una petición en "lista para revisión" enviada hace más de 7 días sin decisión
+  Cuando su propio autor-revisor decide sobre ella
+  Entonces la decisión se guarda con motivo_autodecision = "PLAZO"
+
+Escenario recortado: Si coinciden único revisor y plazo, gana UNICO_REVISOR       # RF-20
+  Dado un equipo con un solo revisor
+  Y una petición propia de ese revisor en "lista para revisión" enviada hace más de 7 días
+  Cuando el revisor la acepta
+  Entonces la decisión se guarda con motivo_autodecision = "UNICO_REVISOR"
+```
 
 ## 21. Escenarios de aceptación (Given/When/Then)
 
@@ -1365,19 +1496,9 @@ Escenario: El único revisor del equipo decide su propia petición         # RF-
   Y una petición propia de ese revisor en "lista para revisión"
   Cuando el revisor la acepta
   Entonces la decisión se guarda con motivo_autodecision = "UNICO_REVISOR"
-
-Escenario: Autoaprobación por plazo de 7 días                            # RF-20 (PLAZO)
-  Dado un equipo con más de un revisor
-  Y una petición en "lista para revisión" enviada hace más de 7 días sin decisión
-  Cuando su propio autor-revisor decide sobre ella
-  Entonces la decisión se guarda con motivo_autodecision = "PLAZO"
-
-Escenario: Si coinciden único revisor y plazo, gana UNICO_REVISOR       # RF-20
-  Dado un equipo con un solo revisor
-  Y una petición propia de ese revisor en "lista para revisión" enviada hace más de 7 días
-  Cuando el revisor la acepta
-  Entonces la decisión se guarda con motivo_autodecision = "UNICO_REVISOR"
 ```
+
+Los escenarios de autoaprobación por plazo, uno de ellos la coincidencia con el único revisor, están en 20.1.
 
 ### 21.8 Aislamiento y límites
 
@@ -1420,17 +1541,17 @@ Complementa la planificación por horas de la sección 15 con un **orden de piez
 1. **Motor de reglas como función pura** (campos + definiciones + fecha de referencia → resultados). Sin red, sin reloj, sin IA. **Primero y con tests exhaustivos**: es el núcleo y lo más barato de verificar.
 2. **Catálogo por defecto como datos** (RI y RC) + hash del catálogo + test de estabilidad de códigos y claves.
 3. **Modelo de datos y migraciones** (petición/versión/análisis, solo-añadir) + repositorios con contexto de equipo obligatorio.
-4. **Cuentas, equipos, invitaciones y sesión** (token en la cabecera `Authorization`), con el límite de intentos de inicio de sesión, registro y códigos de invitación, y la confianza en `X-Forwarded-For`.
+4. **Cuentas, equipos y sesión** (token en la cabecera `Authorization`): registro con creación de equipo, inicio y cierre de sesión, y guard con usuario, equipo activo y rol. Sin invitaciones, límite de intentos ni `X-Forwarded-For` (20.1); los demás usuarios llegan con los datos de demostración (13).
 5. **Máquina de estados y transiciones atómicas** (con el conflicto 409) + test de concurrencia.
 6. **API** sobre lo anterior (los endpoints de 10.4) + test de integración y de aislamiento por endpoint.
 7. **Interfaz de proveedor de IA** con el **simulado primero** (determinista); el real (Anthropic) como implementación conectable.
 8. **Frontend** con formularios dibujados desde las definiciones.
 9. **Compositor de salida** + exportación.
 
-**Recorrido mínimo de extremo a extremo, pronto.** Antes de completar cada capa conviene tener funcionando un recorrido mínimo de punta a punta (crear una petición, evaluarla y ver el resultado en pantalla), porque la Entrega 2 exige el flujo principal operativo con frontend, backend y base de datos conectados. El proxy de entrada (10.2) forma parte de ese primer recorrido: escribe `X-Forwarded-For`, del que depende el límite de intentos, y hace que navegador, frontend y API compartan origen, sin CORS, en desarrollo y en Docker Compose.
+**Recorrido mínimo de extremo a extremo, pronto.** Antes de completar cada capa conviene tener funcionando un recorrido mínimo de punta a punta (crear una petición, evaluarla y ver el resultado en pantalla), porque la Entrega 2 exige el flujo principal operativo con frontend, backend y base de datos conectados. El proxy de entrada (10.2) hace que navegador, frontend y API compartan origen, sin CORS, en desarrollo y en Docker Compose. Desde la versión 1.10 este recorrido se adelanta: se construye en cuanto están el motor, el núcleo del modelo de datos y un inicio de sesión sencillo, antes de completar ninguna capa, y funciona sin clave de IA.
 
 **Dos oleadas.** El núcleo se construye primero y el blindaje después:
-- **Oleada 1 (Entrega 2):** motor de reglas, catálogo, modelo de datos, cuentas, equipos, invitaciones y sesión con el token en la cabecera `Authorization`, límite de intentos (inicio de sesión, registro y códigos de invitación) **junto con** la confianza en `X-Forwarded-For`, estados y transiciones, aislamiento, API, IA con el proveedor simulado, frontend, exportación, datos de demostración (sección 13) y el recorrido E2E (a) de 12.1. El límite de intentos y `X-Forwarded-For` van juntos porque, sin esa confianza, todos los usuarios llegan con la IP del proxy y unos pocos fallos bloquearían a todo el mundo.
+- **Oleada 1 (Entrega 2):** motor de reglas, catálogo, modelo de datos, cuentas y equipos con sesión (token en la cabecera `Authorization`), estados y transiciones, aislamiento, API, IA con el proveedor simulado, frontend, exportación, datos de demostración (sección 13) y el recorrido E2E (a) de 12.1. Desde la versión 1.10 no incluye invitaciones, límite de intentos ni autoaprobación por plazo (20.1).
 - **Oleada 2 (solo si hay horas, antes de la entrega final)**, por prioridad y coherente con el orden de recorte de la sección 15: (1) adaptador del proveedor real de IA junto con sus cuotas de uso; (2) E2E ampliado, es decir, el recorrido (b) de 12.1; (3) disparadores de solo añadir, que son lo primero que se recorta.
 
 La pieza 7 (IA) corresponde a historias deseables (S1 y S2): si el plan va justo, se construye después de las piezas 8 y 9. Solo puede desaparecer con el paso (7) del orden de recorte, que se plantea en el punto de control del 19 de enero o antes, si la medición del periodo de la Entrega 1 muestra que la IA no compensa (sección 15).
