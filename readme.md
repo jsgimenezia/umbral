@@ -53,7 +53,7 @@ Dos ejemplos ficticios del tipo de petición que llega:
 **Para quién.** Para equipos que desarrollan un producto de software, de cualquier sector. Hay dos roles:
 
 - **Solicitante:** quien pide el trabajo. Crea la petición, la completa y responde a las preguntas.
-- **Revisor:** quien decide si la petición está lista para el equipo. También administra el equipo e invita a sus miembros.
+- **Revisor:** quien decide si la petición está lista para el equipo. También administra el equipo.
 
 **El valor.** No está en que una IA critique un texto, algo que ya se puede hacer con un chat, sino en tres cosas:
 
@@ -67,13 +67,13 @@ Dos ejemplos ficticios del tipo de petición que llega:
 
 **Funcionalidades:**
 
-1. **Cuentas y equipos.** Quien se registra crea un equipo y queda como revisor. Después invita a otras personas con un código de un solo uso que lleva asociado el rol. La sesión se guarda en el servidor y caduca a las 8 horas; el frontend envía su token en la cabecera `Authorization`, sin cookies (ver 2.5).
+1. **Cuentas y equipos.** Quien se registra crea un equipo y queda como revisor. El resto de personas del equipo (otros revisores y solicitantes) llegan con los datos de demostración; las invitaciones por código quedan para más adelante. La sesión se guarda en el servidor y caduca a las 8 horas; el frontend envía su token en la cabecera `Authorization`, sin cookies (ver 2.5).
 2. **Alta de una petición.** Título, tipo (*incidencia o anomalía*, o *cambio o mejora*), origen (correo, reunión, Jira u otro) y, si se tiene, el texto en bruto.
 3. **Campos estructurados por tipo.** Cada tipo tiene sus campos: qué se observa, valores actual y de referencia, fecha de inicio, alcance, comportamiento actual y deseado, motivo, métrica de éxito, enlace a diseño… Los formularios se dibujan a partir de las definiciones de las reglas, no campo a campo. Se usan enlaces, no archivos adjuntos.
 4. **Evaluación con reglas deterministas.** Doce reglas para incidencias y once para cambios, cada una sobre un campo y con una comprobación de un conjunto cerrado: texto obligatorio, contiene una cifra, fecha absoluta, enlace válido u opción de una lista. Da una **puntuación de completitud** visible y avisa de términos vagos («lo antes posible», «mejorar») cuando no van acompañados de una cifra.
 5. **Preguntas y bucle de aclaración.** Por cada regla que no se cumple, una pregunta de plantilla. El solicitante responde rellenando el campo, y cada guardado crea una **versión nueva** que se vuelve a evaluar. El historial muestra cómo evoluciona la puntuación.
 6. **Umbral de envío.** La petición solo puede enviarse a revisión cuando cumple todas las reglas obligatorias que le aplican. La puntuación informa, pero lo que decide es esa condición.
-7. **Revisión.** El revisor acepta, devuelve con un comentario (y la petición vuelve a ser editable) o rechaza con un comentario. Antes de aceptar puede editar la salida final. Un revisor no decide sobre sus propias peticiones, salvo que sea el único revisor del equipo o que lleven más de 7 días sin decisión.
+7. **Revisión.** El revisor acepta, devuelve con un comentario (y la petición vuelve a ser editable) o rechaza con un comentario. Antes de aceptar puede editar la salida final. Un revisor no decide sobre sus propias peticiones, salvo que sea el único revisor del equipo.
 8. **Salida y exportación.** Una plantilla determinista compone una **historia de usuario** (para los cambios) o un **ticket de investigación** (para las incidencias), que se exporta como texto listo para pegar en Jira.
 9. **Asistencia con IA (opcional).** En **modo autor**, propone valores para los campos a partir del texto, preguntas adicionales, un título y un aviso si el título y el texto se contradicen. En **modo revisor**, propone criterios de aceptación o hipótesis. Todo se muestra como sugerencia y nunca se aplica solo. Sin clave, funciona con un **proveedor simulado**, marcado como «Simulado» en la interfaz. El proveedor real es Anthropic, con el modelo `claude-sonnet-5-5`, elegido midiendo varios modelos: ninguno inventó cifras ni fechas (detalle en `docs/producto.md`, 12.2).
 10. **Aislamiento y permisos.** Cada equipo solo ve sus datos. Dentro del equipo, un solicitante solo ve sus peticiones, y un revisor ve además las del equipo que se han enviado a revisión.
@@ -82,7 +82,7 @@ Dos ejemplos ficticios del tipo de petición que llega:
 
 | Id | Historia | Prioridad |
 |---|---|---|
-| H1 | Crear el equipo e invitar a otras personas con un rol | Imprescindible |
+| H1 | Crear el equipo y entrar con mi cuenta | Imprescindible |
 | H2 | Registrar una petición y ver qué le falta | Imprescindible |
 | H3 | Completarla, ver cómo mejora y enviarla a revisión | Imprescindible |
 | H4 | Revisar las peticiones enviadas y aceptarlas, devolverlas o rechazarlas | Imprescindible |
@@ -92,7 +92,7 @@ Dos ejemplos ficticios del tipo de petición que llega:
 
 Las dos deseables son la IA. Como la herramienta funciona completa sin ella, pueden recortarse enteras si el plan se tuerce, sin tocar las imprescindibles. Las historias H2, H3 y H4 se detallan en la sección 5.
 
-**Fuera del MVP:** integración directa con la API de Jira, archivos adjuntos, reglas personalizadas por equipo, notificaciones y panel de métricas.
+**Fuera del MVP:** integración directa con la API de Jira, archivos adjuntos, reglas personalizadas por equipo, notificaciones, panel de métricas, invitaciones por código, límite de intentos de acceso y autoaprobación por plazo (estas tres, recortadas tras el feedback de la Entrega 1 y conservadas en `docs/producto.md`, 20.1).
 
 ### **1.3. Diseño y experiencia de usuario:**
 
@@ -100,14 +100,13 @@ Las dos deseables son la IA. Como la herramienta funciona completa sin ella, pue
 
 **Pantallas previstas:**
 
-1. **Acceso:** registro (nombre, email, contraseña y nombre del equipo), inicio de sesión y registro con un código de invitación.
+1. **Acceso:** registro (nombre, email, contraseña y nombre del equipo) e inicio de sesión.
 2. **Listado de peticiones:** filtros por estado y tipo, con un indicador de «con carencias» o «completa».
 3. **Nueva petición:** título, tipo, origen y texto en bruto (opcional).
 4. **Detalle y edición:** formulario por campos, panel de reglas con su resultado y la puntuación, avisos de términos vagos, sugerencias de la IA (para aceptarlas o ignorarlas), decisiones con su comentario, y botones de guardar, enviar, retirar o cancelar.
 5. **Historial de versiones:** evolución de la puntuación y de las reglas que fallaban.
 6. **Revisión:** vista previa de la salida, petición de criterios a la IA, edición de la salida final y decisión con comentario.
 7. **Exportación:** texto listo para copiar.
-8. **Invitaciones** (revisor): generar códigos y ver su estado.
 
 **Recorrido típico**, con el ticket del ejemplo de 1.1:
 
@@ -190,7 +189,7 @@ El frontend es una aplicación de una sola página que habla con la API REST ver
 - Los formularios se dibujan desde las definiciones de las reglas, así que no pueden desalinearse.
 
 **Sacrificios y déficits:**
-- **Una sola instancia del backend.** Los contadores del límite de intentos (inicio de sesión, registro y códigos de invitación) viven en memoria: no sirven con varias instancias y se reinician al reiniciar el servidor.
+- **Sin freno contra la fuerza bruta.** El MVP no limita los intentos de inicio de sesión: es un riesgo aceptado porque el sistema solo se ejecuta en local. El límite de intentos queda para más adelante.
 - **Cambiar una regla exige desplegar.** En el MVP no hay pantalla para editar reglas, porque viven en configuración.
 - **Riesgo de XSS aceptado.** El token de sesión se guarda en el navegador (`localStorage`) en lugar de en una cookie `HttpOnly` (ver 2.5).
 - **Sin escalado ni alta disponibilidad.** El sistema solo se ejecuta en local.
@@ -200,7 +199,7 @@ El frontend es una aplicación de una sola página que habla con la API REST ver
 
 | Componente | Tecnología | Responsabilidad |
 |---|---|---|
-| Proxy de entrada | Servidor web ligero en un contenedor | Da un único punto de entrada: sirve el frontend y reenvía `/v1` al backend, así que navegador, frontend y API comparten origen y no hace falta CORS. Escribe la dirección del cliente en `X-Forwarded-For`, de la que depende el límite de intentos |
+| Proxy de entrada | Servidor web ligero en un contenedor | Da un único punto de entrada: sirve el frontend y reenvía `/v1` al backend, así que navegador, frontend y API comparten origen y no hace falta CORS. |
 | Frontend | React + Vite, TypeScript | Pantallas de 1.3; formulario dibujado desde las definiciones de reglas, con un componente por tipo de comprobación |
 | Backend | NestJS, TypeScript | API REST, autenticación y sesiones, permisos por rol, aislamiento por equipo y flujo de estados con transiciones atómicas |
 | Motor de reglas | TypeScript, dentro del backend | Evalúa los campos de cada versión con el catálogo de reglas, leído a través de una interfaz |
@@ -208,7 +207,7 @@ El frontend es una aplicación de una sola página que habla con la API REST ver
 | Paquete compartido | TypeScript + Zod | Esquemas de los campos y de la salida de la IA, y tipos comunes. El backend es el que manda; el frontend repite la validación solo para la experiencia de usuario |
 | Servicio de IA | TypeScript, dentro del backend | Prepara la llamada según el modo (autor o revisor), valida la respuesta contra su esquema y aplica los límites de uso, la espera máxima y los reintentos |
 | Proveedor de IA | Interfaz con dos implementaciones | **Simulado:** determinista, por defecto, para tests y demostración. **Real:** Anthropic con su SDK oficial de TypeScript y salida estructurada; modelo `claude-sonnet-5-5` con esfuerzo `low`, elegido midiendo (ver 2.6) |
-| Base de datos | PostgreSQL + Prisma | Persistencia, migraciones versionadas y disparadores de solo añadir (sección 3) |
+| Base de datos | PostgreSQL + Prisma | Persistencia, migraciones versionadas y disparadores de solo añadir, previstos para la entrega final (sección 3) |
 
 **Stack tecnológico:**
 
@@ -236,7 +235,7 @@ Repositorio único con tres paquetes. Estructura prevista; los nombres de las ca
 /
 ├── backend/              API en NestJS
 │   ├── src/
-│   │   ├── cuentas/      registro, sesión, invitaciones
+│   │   ├── cuentas/      registro y sesión
 │   │   ├── equipos/      equipos y membresías
 │   │   ├── peticiones/   peticiones, versiones, estados y transiciones
 │   │   ├── reglas/       catálogo como configuración e interfaz de lectura
@@ -312,14 +311,13 @@ Prácticas previstas:
   - **Por qué se acepta:** el sistema solo se ejecuta en local y la planificación va justa. La cookie con protección CSRF añadía trabajo y pruebas sin mejorar las garantías de la sesión en el servidor.
   - **Lo que lo reduce:** React escapa el contenido, el frontend no inserta HTML sin escapar, el texto de las peticiones y la salida de la IA se tratan como datos, y solo se muestran como enlace las URL http o https.
   - **Mejora anotada:** una política de seguridad de contenido (CSP) en el proxy.
-- **Límite de intentos:** 5 intentos fallidos en 15 minutos bloquean temporalmente (429) el inicio de sesión (por email y dirección), el registro y los códigos de invitación (por dirección). La dirección del cliente se toma de `X-Forwarded-For` solo cuando la petición llega del proxy de entrada. Sin eso, todos los usuarios compartirían la dirección del proxy y unos pocos fallos bloquearían a todo el mundo.
-- **Mensajes genéricos:** un email ya registrado, unas credenciales incorrectas o un código de invitación no válido reciben un mensaje que no distingue la causa. Sin verificación por email no se puede evitar del todo que se deduzca si una cuenta existe; es un riesgo aceptado, frenado por el límite de intentos.
+- **Sin límite de intentos (riesgo aceptado):** el MVP no limita los intentos de inicio de sesión, y por tanto tampoco necesita confiar en `X-Forwarded-For`. Sin ese freno, la fuerza bruta contra una contraseña no se frena; se acepta porque el sistema solo se ejecuta en local. Queda para más adelante, junto con la confianza en `X-Forwarded-For`.
+- **Mensajes genéricos:** un email ya registrado o unas credenciales incorrectas reciben un mensaje que no distingue la causa. Sin verificación por email no se puede evitar del todo que se deduzca si una cuenta existe; es un riesgo aceptado, sin el freno del límite de intentos, porque solo se ejecuta en local.
 - **Aislamiento entre equipos:**
   - las consultas pasan por repositorios que exigen el equipo de la sesión;
   - un recurso que el usuario no puede ver responde siempre 404, sea de otro equipo o del propio, para no revelar que existe;
   - un test recorre todos los endpoints y falla si aparece una ruta que no esté incluida en él.
 - **Permisos por rol:** la matriz de permisos se aplica en el backend. Por ejemplo, un revisor no decide sobre sus propias peticiones salvo en los casos de autodecisión. Las acciones no permitidas responden 403 por el rol y 409 por el estado.
-- **Códigos de invitación:** aleatorios de al menos 128 bits, de un solo uso, con caducidad de 7 días y marcado atómico.
 - **IA y entrada no confiable:**
   - el texto de las peticiones va delimitado como dato no confiable, con instrucciones al modelo de no seguir lo que contenga;
   - la salida se valida contra un esquema cerrado y nunca se ejecuta;
@@ -339,10 +337,10 @@ Prácticas previstas:
 - **Unitarios (Vitest o Jest):**
   - cada tipo de comprobación, con casos que cumplen y que no cumplen, y cada regla del catálogo;
   - puntuación y condición de «completa», transiciones permitidas y prohibidas, y matriz de permisos;
-  - autodecisión, con un reloj inyectable para el plazo de 7 días;
+  - autodecisión del único revisor, y caducidad de la sesión con un reloj inyectable;
   - plantillas de salida y validación de los esquemas de la IA.
 - **Integración (Supertest contra PostgreSQL real):**
-  - registro e invitaciones, incluido un código usado en dos registros simultáneos;
+  - registro con creación de equipo y email ya registrado;
   - sesión: inicio, cierre, caducidad a las 8 horas y token en la cabecera `Authorization`;
   - conflictos de versión y de estado (409), y transiciones concurrentes;
   - disparadores de solo añadir;
@@ -359,7 +357,7 @@ Prácticas previstas:
 - **Test antes que código** en lo que se enuncia como «si X, entonces Y»: las reglas del motor, las transiciones de estado, la matriz de permisos y la autodecisión.
   - El test se escribe primero y se ve fallar.
   - Lo escribe un contexto del agente distinto del que implementa. Así el test describe la regla querida y no el código que salió.
-- **Los dos lados de cada borde:** en cada umbral se prueba un caso a cada lado, por ejemplo 120 y 121 caracteres en el título, o justo antes y justo después de los 7 días del plazo. Un test que nace verde se rompe a propósito para comprobar que detecta el fallo.
+- **Los dos lados de cada borde:** en cada umbral se prueba un caso a cada lado, por ejemplo 120 y 121 caracteres en el título, o justo antes y justo después de las 8 horas de caducidad de la sesión. Un test que nace verde se rompe a propósito para comprobar que detecta el fallo.
 - **Dos bases de datos del mismo motor**, una de trabajo y otra de pruebas.
   - Cada test de integración siembra lo mínimo que necesita y no da por hecho ningún identificador.
   - Por defecto, cada test va en una transacción que se deshace al terminar.
@@ -403,7 +401,6 @@ erDiagram
     EQUIPO ||--o{ MEMBRESIA : tiene
     USUARIO ||--o{ MEMBRESIA : pertenece
     USUARIO ||--o{ SESION : abre
-    EQUIPO ||--o{ INVITACION : emite
     EQUIPO ||--o{ PETICION : recibe
     USUARIO ||--o{ PETICION : crea
     PETICION ||--|{ VERSION_PETICION : tiene
@@ -444,16 +441,6 @@ erDiagram
         datetime creada_en
         datetime caduca_en
         datetime cerrada_en "nullable"
-    }
-    INVITACION {
-        uuid id PK
-        uuid equipo_id FK
-        uuid creada_por FK
-        string codigo UK "aleatorio, al menos 128 bits"
-        string rol "SOLICITANTE | REVISOR"
-        datetime caduca_en
-        datetime usada_en "nullable"
-        uuid usada_por FK "nullable"
     }
     PETICION {
         uuid id PK
@@ -525,7 +512,7 @@ erDiagram
         string resultado "ACEPTADA | DEVUELTA | RECHAZADA"
         text comentario "nullable; obligatorio al devolver y al rechazar"
         json salida_final "nullable; obligatoria al aceptar: titulo, descripcion, criterios"
-        string motivo_autodecision "nullable: UNICO_REVISOR | PLAZO"
+        string motivo_autodecision "nullable: UNICO_REVISOR; PLAZO reservado"
         datetime decidida_en
     }
     TRANSICION {
@@ -550,7 +537,7 @@ erDiagram
 **Ideas que ordenan el modelo:**
 
 - **La petición está separada de su contenido.** `PETICION` guarda la identidad y el estado. Cada guardado crea una `VERSION_PETICION` nueva con el contenido de ese momento, y cada versión tiene un único `ANALISIS` con el resultado de cada regla. Así hay historial, comparación entre versiones y trazabilidad.
-- **Tablas de solo añadir.** `VERSION_PETICION`, `ANALISIS`, `RESULTADO_REGLA`, `SUGERENCIA_IA`, `ACLARACION`, `DECISION` y `TRANSICION` nunca se modifican ni se borran. En `PETICION` solo cambian `estado`, `actualizada_en` y `enviada_en`. Unos disparadores de PostgreSQL rechazarán `UPDATE` y `DELETE` en esas tablas. Si hay que recortar, son lo primero que se quita, y entonces la garantía queda en la capa de acceso a datos.
+- **Tablas de solo añadir.** `VERSION_PETICION`, `ANALISIS`, `RESULTADO_REGLA`, `SUGERENCIA_IA`, `ACLARACION`, `DECISION` y `TRANSICION` nunca se modifican ni se borran. En `PETICION` solo cambian `estado`, `actualizada_en` y `enviada_en`. Unos disparadores de PostgreSQL rechazarán `UPDATE` y `DELETE` en esas tablas; son de la entrega final, y hasta entonces la garantía está en la capa de acceso a datos, que no ofrece métodos de modificación.
 - **Aislamiento entre equipos.** Todos los datos de negocio cuelgan de un equipo, directamente (`equipo_id`) o a través de la petición. Todas las consultas parten del equipo activo de la sesión.
 - **Las reglas no son tablas.** El catálogo de reglas (12 para incidencias y 11 para cambios) y el vocabulario de términos vagos viven como configuración tipada del backend, leída a través de una interfaz. Por eso `RESULTADO_REGLA` guarda una **copia** de la regla y no tiene clave foránea hacia ella: el historial no cambia aunque la regla cambie después.
 
@@ -558,18 +545,17 @@ erDiagram
 
 | Entidad | Para qué sirve | Atributos y restricciones principales | Relaciones |
 |---|---|---|---|
-| `EQUIPO` | Unidad de aislamiento de datos | `nombre` | Tiene membresías, invitaciones y peticiones (1:N) |
+| `EQUIPO` | Unidad de aislamiento de datos | `nombre` | Tiene membresías y peticiones (1:N) |
 | `USUARIO` | Persona registrada | `email` (`UK`); `nombre`; `password_hash` (Argon2id, nunca la contraseña); `email_verificado_en` (nulo, reservado para el futuro) | Pertenece a equipos mediante `MEMBRESIA`; abre sesiones; crea peticiones; solicita sugerencias; toma decisiones; realiza transiciones |
 | `MEMBRESIA` | Relación N:M entre usuario y equipo, con rol | `usuario_id` (`FK`); `equipo_id` (`FK`); `rol` (`SOLICITANTE` o `REVISOR`); `creada_en`. La pareja (`usuario_id`, `equipo_id`) es única | N:1 con `USUARIO` y con `EQUIPO`. El esquema admite varias por usuario; el MVP aplica una por usuario |
 | `SESION` | Sesión en el servidor | `token_hash` (`UK`; solo el hash, nunca el token); `usuario_id` (`FK`); `equipo_activo_id` (`FK` a `EQUIPO`); `creada_en`; `caduca_en` (8 horas tras el inicio, sin renovación); `cerrada_en` (nulo hasta cerrar sesión) | N:1 con `USUARIO`. El equipo activo es la membresía más antigua |
-| `INVITACION` | Código para unirse a un equipo con un rol | `equipo_id` (`FK`); `creada_por` (`FK` a `USUARIO`); `codigo` (`UK`; aleatorio de al menos 128 bits); `rol`; `caduca_en`; `usada_en` y `usada_por` (nulos hasta usarse) | N:1 con `EQUIPO`. Se marca como usada en la misma transacción que crea el usuario y la membresía, con una actualización condicionada a que siga sin usar y sin caducar, para que no pueda usarse dos veces |
 | `PETICION` | Identidad y estado de una petición | `equipo_id` (`FK`); `autor_id` (`FK` a `USUARIO`); `tipo` (`INCIDENCIA` o `CAMBIO`; no cambia tras crearla); `origen` (`CORREO`, `REUNION`, `JIRA` u `OTRO`); `estado` (los seis estados del flujo); `creada_en`; `actualizada_en`; `enviada_en` (nulo; último envío a revisión) | N:1 con `EQUIPO` y con su autor; 1:N con versiones (al menos una), decisiones y transiciones |
 | `VERSION_PETICION` | Contenido de la petición en un momento dado | `peticion_id` (`FK`); `numero` (único por petición); `titulo` (hasta 120 caracteres); `texto_origen` (nulo; texto en bruto, hasta 10.000 caracteres); `campos` (JSON con las claves de campo del tipo y valores de texto); `creada_por` (`FK`); `creada_en` | N:1 con `PETICION`; 1:1 con `ANALISIS`; 1:N con sugerencias, aclaraciones y decisiones. Al guardar se indica el número sobre el que se trabaja: si ya existe uno posterior, se rechaza con un conflicto (409) |
 | `ANALISIS` | Resultado de evaluar una versión con las reglas | `version_id` (`FK`, `UK`); `puntuacion` (entero de 0 a 100); `version_catalogo` (hash del catálogo de reglas usado); `creado_en` | 1:1 con `VERSION_PETICION`; 1:N con `RESULTADO_REGLA` |
 | `RESULTADO_REGLA` | Resultado de una regla en un análisis | `analisis_id` (`FK`); copia de `regla_codigo`, `regla_etiqueta`, `campo_clave`, `pregunta` y `severidad`; `estado` (`CUMPLE`, `NO_CUMPLE` o `NO_APLICA`); `detalle` (explicación del resultado; formato y obligatoriedad por fijar) | N:1 con `ANALISIS`. Sin clave foránea a ninguna regla. La pregunta de plantilla que ve el solicitante es la de los resultados `NO_CUMPLE` |
 | `SUGERENCIA_IA` | Cada llamada al proveedor de IA | `version_id` (`FK`); `solicitada_por` (`FK` a `USUARIO`); `modo` (`AUTOR` o `REVISOR`); `estado` (`OK` o `DESCARTADA`); `motivo_descarte` (nulo; rechazo, truncada, esquema inválido, tiempo agotado o error); `contenido` (JSON, nulo; solo si es `OK` y ya validado contra el esquema); `proveedor` (`SIMULADO` o `ANTHROPIC`); `modelo` (nulo en el simulado); `version_prompt`; `tokens_entrada` y `tokens_salida` (nulos en el simulado o si se agotó el tiempo); `creada_en` | N:1 con `VERSION_PETICION` y con el usuario que la pidió. Se guardan también las descartadas, porque sirven para medir el coste y aplicar los límites de uso |
 | `ACLARACION` | Respuesta del solicitante a una pregunta adicional de la IA | `version_id` (`FK`); `pregunta`; `respuesta`; `creada_por` (`FK`); `creada_en` | N:1 con `VERSION_PETICION` (la última en el momento de responder). No crea una versión nueva |
-| `DECISION` | Decisión del revisor | `peticion_id` (`FK`); `version_id` (`FK`; versión decidida); `revisor_id` (`FK` a `USUARIO`); `resultado` (`ACEPTADA`, `DEVUELTA` o `RECHAZADA`); `comentario` (nulo; obligatorio al devolver y al rechazar); `salida_final` (JSON, nulo; obligatorio al aceptar, con título, descripción y criterios, y es lo que se exporta); `motivo_autodecision` (nulo; `UNICO_REVISOR` o `PLAZO` cuando el revisor decide sobre su propia petición); `decidida_en` | N:1 con `PETICION`, con la versión decidida y con el revisor |
+| `DECISION` | Decisión del revisor | `peticion_id` (`FK`); `version_id` (`FK`; versión decidida); `revisor_id` (`FK` a `USUARIO`); `resultado` (`ACEPTADA`, `DEVUELTA` o `RECHAZADA`); `comentario` (nulo; obligatorio al devolver y al rechazar); `salida_final` (JSON, nulo; obligatorio al aceptar, con título, descripción y criterios, y es lo que se exporta); `motivo_autodecision` (nulo; `UNICO_REVISOR` cuando el revisor decide sobre su propia petición por ser el único; `PLAZO` queda reservado); `decidida_en` | N:1 con `PETICION`, con la versión decidida y con el revisor |
 | `TRANSICION` | Registro de cada cambio de estado | `peticion_id` (`FK`); `estado_origen` (nulo al crear la petición); `estado_destino`; `usuario_id` (`FK`); `version_id` (`FK`; última versión en ese momento); `creada_en` | N:1 con `PETICION`, con el usuario y con la versión. Cada transición se aplica solo si la petición sigue en el estado de origen; si no, se rechaza con un conflicto y no se registra nada |
 
 **Lo que no es una tabla en el MVP:** las definiciones de reglas y los términos vagos (configuración tipada) y las preguntas de plantilla, que son el campo `pregunta` de los resultados que no se cumplen.
@@ -729,7 +715,7 @@ paths:
         la versión que ha visto y el enviada_en del envío que ha visto: si la versión ya
         no es la última, o si la petición se ha retirado y reenviado desde entonces,
         responde 409 y no registra nada. Un revisor no decide sobre sus propias peticiones,
-        salvo que sea el único del equipo o que lleven más de 7 días sin decisión; en ese
+        salvo que sea el único del equipo; en ese
         caso la decisión guarda motivo_autodecision.
       operationId: decidir
       parameters:
@@ -1006,7 +992,7 @@ components:
         resultado: { type: string, enum: [ACEPTADA, DEVUELTA, RECHAZADA] }
         numero_version: { type: integer }
         estado_peticion: { type: string, enum: [ACEPTADA, DEVUELTA, RECHAZADA] }
-        motivo_autodecision: { type: string, enum: [UNICO_REVISOR, PLAZO], nullable: true }
+        motivo_autodecision: { type: string, enum: [UNICO_REVISOR], nullable: true }
         decidida_en: { type: string, format: date-time }
 ```
 
@@ -1137,7 +1123,7 @@ Escenario: Retirar una petición de revisión
   - el listado de las peticiones del equipo que se han enviado alguna vez, con filtros por estado y tipo y el tiempo que llevan esperando;
   - la vista previa de la salida compuesta;
   - aceptar (con comentario opcional y la salida final editable), devolver o rechazar (con comentario obligatorio);
-  - la autodecisión cuando el revisor es el único del equipo o la petición lleva más de 7 días sin decisión;
+  - la autodecisión cuando el revisor es el único del equipo;
   - la protección frente a decidir sobre algo que ya no es lo que se vio.
 - **No incluye:** los criterios de aceptación propuestos por la IA (historia deseable S2) y las preguntas libres del revisor al solicitante, que quedan fuera del MVP.
 - **Depende de:** H3.
@@ -1210,35 +1196,33 @@ Tres tickets de la Entrega 2, uno por capa, que juntos hacen posibles H2 y H3. S
 - **Tipo:** base de datos.
 - **Historias:** es el cimiento de todas; en especial H2 y H3.
 - **Prioridad:** imprescindible; es lo primero que se construye junto con el motor de reglas.
-- **Presupuesto:** 1 h de las 6 h de backend. **Horas reales:** se anotan al cerrar el ticket.
+- **Presupuesto:** 1,1 h de las 6 h de backend. **Horas reales:** se anotan al cerrar el ticket.
 - **Depende de:** nada. **Bloquea:** BE-1 y el resto de la API.
 
 **Descripción.** Crear con Prisma el esquema de la sección 3 en PostgreSQL, con sus migraciones versionadas, y una capa de acceso a datos que obligue a indicar siempre el equipo. Es la pieza que más cuesta cambiar cuando ya hay datos guardados, por eso se hace bien desde el principio.
 
 **Tareas:**
-1. Esquema de Prisma con las 13 entidades de la sección 3: tipos, claves primarias `uuid` y claves foráneas.
+1. Esquema de Prisma con las 12 entidades de la sección 3: tipos, claves primarias `uuid` y claves foráneas.
 2. Restricciones de unicidad:
-   - `USUARIO.email`, `SESION.token_hash` e `INVITACION.codigo`;
+   - `USUARIO.email` y `SESION.token_hash`;
    - las parejas (`usuario_id`, `equipo_id`) en `MEMBRESIA` y (`peticion_id`, `numero`) en `VERSION_PETICION`;
    - `ANALISIS.version_id`, que es 1:1.
 3. Enumeraciones con los valores cerrados de la sección 3: rol, tipo, origen, estado de la petición, resultado de la regla, modo y estado de la sugerencia, motivo de descarte, resultado de la decisión y motivo de autodecisión.
 4. Migración inicial, que se aplica sobre una base de datos vacía.
-5. Migración con los **disparadores de solo añadir**, que rechazan `UPDATE` y `DELETE` en las siete tablas de historial. Es lo primero que se recorta si falta tiempo; en ese caso, la garantía queda en la capa de acceso a datos.
+5. Los **disparadores de solo añadir** no entran en este ticket: son de la entrega final. Mientras tanto, la garantía está en la capa de acceso a datos (siguiente punto).
 6. Capa de acceso a datos (repositorios):
    - cada método recibe el equipo de la sesión como parámetro obligatorio;
    - las tablas de solo añadir no tienen métodos de modificación ni de borrado;
-   - la invitación se marca como usada con una actualización condicionada a que siga sin usar y sin caducar, en la misma transacción que crea el usuario.
 7. Base de datos de prueba para los tests de integración, con datos ficticios.
 
 **Criterios de aceptación:**
-- [ ] Las migraciones se aplican sobre una base de datos vacía y crean las 13 tablas con sus restricciones.
+- [ ] Las migraciones se aplican sobre una base de datos vacía y crean las 12 tablas con sus restricciones.
 - [ ] Insertar dos versiones de la misma petición con el mismo número falla por la restricción de unicidad.
-- [ ] Un `UPDATE` o un `DELETE` sobre cualquiera de las tablas de solo añadir falla. Si se recortan los disparadores, se comprueba en su lugar que la capa de acceso no ofrece esos métodos.
+- [ ] La capa de acceso a datos no ofrece métodos para modificar ni borrar las tablas de solo añadir.
 - [ ] Registrar dos usuarios con el mismo email falla por la restricción de unicidad.
-- [ ] Un mismo código de invitación usado en dos registros simultáneos solo prospera una vez.
 - [ ] Una consulta con el contexto del equipo A no devuelve nunca datos del equipo B, ni siquiera con un usuario que tenga membresías en los dos.
 
-**Requisitos:** RF-04, RF-07, RF-24, RF-28, RF-29 y RF-36.
+**Requisitos:** RF-07, RF-24, RF-28, RF-29 y RF-36.
 
 **Ticket 2**
 

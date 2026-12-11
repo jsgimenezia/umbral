@@ -39,7 +39,8 @@ de filtrar, tarde o temprano un endpoint lo olvida.
 ## 4. La concurrencia la cierra la base, no el orden de las llamadas
 
 - Restricciones únicas para lo que no puede ocurrir dos veces: número de versión por petición
-  (RF-07), código de invitación usado una sola vez (RF-04), una membresía por usuario (RF-29).
+  (RF-07) y una membresía por usuario (RF-29). (El código de invitación usado una sola vez, RF-04,
+  está fuera del MVP: `docs/producto.md`, 20.1.)
 - Cada transición de estado es un `UPDATE … WHERE id = :id AND estado = :origen` dentro de una
   transacción que inserta su fila en `TRANSICION` (y en `DECISION` si procede). Si no afecta a
   ninguna fila, es un 409 y no se registra nada (6.1, RF-36).
