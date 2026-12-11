@@ -22,6 +22,7 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 
 | Pieza | Cuenta | Estimado (h) |
 |---|---|---|
+| Alineación README↔documento y Mantenimiento (2.7) | Entorno | 1 |
 | Trazabilidad (2.5) y deriva del OpenAPI (2.6) | Entorno | 2 |
 | P1. Motor de reglas y catálogo | Producto | 1,5 |
 | P2. Modelo de datos (BD-1) | Producto | 1,1 |
@@ -39,5 +40,5 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 
 | Cuenta | Estimado (h) | Real hasta hoy (h) |
 |---|---|---|
-| Entorno | ~7 | 1,0 |
+| Entorno | ~8 | 1,0 |
 | Producto | ~13,4 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0 |

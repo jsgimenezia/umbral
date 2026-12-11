@@ -12,7 +12,7 @@ VITEST_ARGS ?=
 
 .PHONY: help install env preparar db-up db-down db-test-reset migrate migracion \
         build lint typecheck test test-unit test-int dev-backend dev-frontend \
-        hooks secretos probar-guardarrailes ci-calidad ci-integracion ci-local
+        hooks secretos probar-guardarrailes alineacion ci-calidad ci-integracion ci-local
 
 # La ayuda sale de los comentarios `## ` de cada objetivo: no hay otra lista que mantener.
 help: ## Muestra esta ayuda
@@ -92,6 +92,10 @@ secretos: ## Busca claves y correos reales en todo el árbol
 probar-guardarrailes: ## Comprueba con controles negativos que los guardarraíles atrapan lo que deben
 	scripts/probar-guardarrailes.sh
 
-ci-calidad: lint typecheck test-unit build secretos probar-guardarrailes ## Parte del CI sin base de datos
+alineacion: ## Comprueba que el README sigue alineado con docs/producto.md (y que el control negativo lo detecta)
+	node scripts/alineacion.mjs
+	node scripts/alineacion.mjs --probar
+
+ci-calidad: lint typecheck test-unit build secretos probar-guardarrailes alineacion ## Parte del CI sin base de datos
 
 ci-local: ci-calidad db-up ci-integracion ## Lo mismo que comprueba la integración continua

@@ -1,0 +1,13 @@
+# Mantenimiento: Dependabot propone cada semana las actualizaciones; la CI las prueba como cualquier otro cambio.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

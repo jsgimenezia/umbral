@@ -39,9 +39,9 @@ Estado a 30 de noviembre de 2026. «Usada» es lo ya hecho; «Planificada» es l
 | Implementación | Usada en parte | Ya está hecho el script de medición de la IA, escrito con Claude Code en la terminal (rama `spike/medicion-ia`). El código de la aplicación lo escribirán agentes de código a partir de la Entrega 2, con `CLAUDE.md` y hooks y siguiendo los tickets | Secciones 2.6 y 6 |
 | Pruebas | Usada en parte | Ya está hecha la medición de modelos, con el criterio fijado antes de medir. Los tests unitarios, de integración y E2E están planificados: los escribirá un contexto del agente distinto del que implementa, con el test antes del código en las reglas de negocio | Sección 2.6 (aquí y en el README) |
 | Despliegue | Planificada | Docker Compose y la integración continua con GitHub Actions los preparará un agente de código en la Entrega 2. No habrá URL pública: se ejecuta en local | Apartado 2.4 del README |
-| Mantenimiento | Sin planificar | El documento de producto no define una fase de mantenimiento para el MVP, así que no hay un plan de uso de IA para ella | — |
+| Mantenimiento | Planificada | Un script comprueba en la CI que el README sigue alineado con el documento de producto, con controles negativos (lo escribe un agente de código); un subagente revisor revisa cada pieza antes de su pull request; Dependabot propone las actualizaciones | Apartado 2.4 del README |
 
-**Resumen:** dos fases usadas, dos usadas en parte, una planificada y una sin planificar.
+**Resumen:** dos fases usadas, dos usadas en parte y dos planificadas.
 
 ## Índice
 

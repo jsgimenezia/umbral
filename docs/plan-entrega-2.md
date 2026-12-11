@@ -13,7 +13,7 @@
 | Objetivo | Flujo principal operativo con frontend, backend y base de datos conectados (oleada 1), en la rama `feature/entrega-2-jsg` |
 | Rama base | `feature/entrega-1-jsg` |
 | Horas de producto | ~11 h (sección 15; la estimación pieza a pieza queda en ~13,4 h tras el recorte de la 1.10), más el margen de hasta 10 h reservado al núcleo (motor, estados, aislamiento, versiones y exportación) |
-| Horas de entorno y CI | Fuera de las 30 h: ~7 h en total |
+| Horas de entorno y CI | Fuera de las 30 h: ~8 h en total |
 | Calibración | Entrega 1: 8 h reales frente a 9 previstas (−11 %, dentro del 30 %). No se reajustan las estimaciones |
 | Fuente de verdad | `docs/producto.md` (congelado). Lo que falte se marca como cuestión abierta y lo decide A; se documenta como excepción en su historial |
 
@@ -72,6 +72,7 @@
 - **2.4 (A) Primer PR** `chore/entorno` → `feature/entrega-2-jsg`; CI en verde en GitHub. **Control negativo:** en una rama desechable, un test que falla a propósito pone el CI en rojo; después se borra.
 - **2.5 Trazabilidad (~1 h, justo después de P1).** `scripts/trazabilidad.mjs` sin dependencias: extrae de `producto.md` los códigos RF/RI/RC y los títulos `Escenario:` y los busca en los títulos de los tests. Falla con códigos o títulos inexistentes; informa de lo no cubierto. En `make ci-local` y en CI. Ignora la sección 20.1 (lo recortado) y los RF-03 y RF-04, que quedan fuera del MVP.
 - **2.6 Deriva del OpenAPI (~1 h, en P4).** `@nestjs/swagger` y `npm run openapi:generate`, que escribe `docs/api/openapi.json` sin abrir puerto. En CI: generar y `git diff --exit-code docs/api/openapi.json`.
+- **2.7 Alineación y mantenimiento (~1 h, antes de P1; feedback de la Entrega 1).** `scripts/alineacion.mjs` (sin dependencias) y `make alineacion`, dentro de `ci-calidad`: README y `producto.md` alineados en diagramas, códigos, secciones citadas, historias, rutas, entidades, cifras clave y funciones recortadas, con control negativo (`--probar`). `.github/dependabot.yml` (npm y GitHub Actions, semanal). Cubre la fase de Mantenimiento del ciclo de vida.
 
 ## 4. Proceso de cada pieza
 

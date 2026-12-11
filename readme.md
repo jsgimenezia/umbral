@@ -294,9 +294,16 @@ flowchart TB
 3. ejecuta los tests unitarios y el conjunto de evaluación con el proveedor simulado;
 4. ejecuta los tests de integración con un servicio PostgreSQL;
 5. ejecuta los tests E2E, si el tiempo de ejecución lo permite;
-6. mide la cobertura de verdad, sin umbrales prometidos.
+6. comprueba que el README y el documento de producto siguen alineados (`make alineacion`);
+7. mide la cobertura de verdad, sin umbrales prometidos.
 
 No despliega ni llama al proveedor real.
+
+**Mantenimiento.** Cómo se mantiene el proyecto una vez entregado, con la IA y sin esfuerzo manual:
+- **Documentos alineados:** `make alineacion` (también en la CI) falla si el README contradice a `docs/producto.md` en diagramas, códigos de requisito, secciones citadas, historias, rutas, entidades, cifras clave o funciones recortadas. Se prueba con controles negativos, y con el README anterior al recorte de cuentas habría detectado 19 desajustes.
+- **Revisión de cada cambio:** el subagente `revisor` (con `REVIEW.md`) revisa cada pieza antes de su pull request. Hacerlo en la CI con IA exigiría una clave como secreto de GitHub, así que se deja para más adelante.
+- **Dependencias y acciones:** Dependabot propone cada semana las actualizaciones de npm y de GitHub Actions, y la CI las prueba como cualquier otro cambio.
+- **Documento congelado:** `docs/producto.md` solo cambia como excepción anotada en su historial.
 
 ### **2.5. Seguridad**
 
