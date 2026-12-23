@@ -11,6 +11,7 @@
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
 
 # Resultados de los tests de navegador
 playwright-report/
