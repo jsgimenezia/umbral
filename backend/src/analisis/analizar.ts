@@ -1,5 +1,6 @@
 import type { Analisis, TipoPeticion } from '@umbral/compartido'
 import type { FuenteReglas } from '../reglas/fuente-reglas.js'
+import { evaluar } from './motor.js'
 import {
   VOCABULARIO_POR_DEFECTO,
   type Vocabulario,
@@ -10,12 +11,17 @@ export interface AnalisisVersionado extends Analisis {
 }
 
 /** Evalúa los campos con las reglas que entrega la fuente para ese tipo. */
-export function analizar(
-  _fuente: FuenteReglas,
-  _tipo: TipoPeticion,
-  _campos: Readonly<Record<string, string>>,
-  _fechaReferencia: string,
-  _vocabulario: Vocabulario = VOCABULARIO_POR_DEFECTO,
+export async function analizar(
+  fuente: FuenteReglas,
+  tipo: TipoPeticion,
+  campos: Readonly<Record<string, string>>,
+  fechaReferencia: string,
+  vocabulario: Vocabulario = VOCABULARIO_POR_DEFECTO,
 ): Promise<AnalisisVersionado> {
-  throw new Error('no implementado')
+  const definiciones = await fuente.reglasDe(tipo)
+
+  return {
+    ...evaluar(campos, definiciones, fechaReferencia, vocabulario),
+    versionCatalogo: await fuente.version(),
+  }
 }
