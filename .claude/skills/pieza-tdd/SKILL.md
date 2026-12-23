@@ -31,7 +31,7 @@ Fuente: sección 4 de `docs/plan-entrega-2.md`. Si esta skill y el plan se contr
    - `git diff --stat HEAD` sobre los ficheros de test debe salir vacío.
    - `make ci-local` completo.
    - Regenera el OpenAPI si cambió la API (cuando exista).
-7. **Revisor.** Lanza el subagente `revisor` sobre `git diff feature/entrega-2-jsg...`. Los graves se arreglan con el visto bueno del autor.
+7. **Revisor.** Lanza el subagente `revisor` sobre `git diff --merge-base feature/entrega-2-jsg` y los ficheros sin seguimiento (`git status --porcelain`). Los graves se arreglan con el visto bueno del autor.
 8. **Informe.** Qué has cambiado, qué has comprobado y cómo (comando y resultado) y qué no has podido comprobar. Distingue «previsto» de «verificado». Sugiere el mensaje del commit (`feat(<ámbito>): …`, en castellano) y redacta la descripción del PR: escenarios cubiertos, decisiones, lo que queda fuera y hallazgos del revisor.
 
 ## Si el CI se pone en rojo tras el push
@@ -46,4 +46,6 @@ Tests en verde en CI, ningún test tocado tras el rojo (o disputa documentada), 
 
 Aquí se anota, al cerrar una pieza, cada cosa que falló y la regla que evita repetirla. Una línea por lección, con la pieza y la fecha.
 
+- P1, 2026-12-23: el revisor se lanza antes del commit, y `git diff base...` no ve lo que no está commiteado. Regla: se revisa con `git diff --merge-base` y se leen los ficheros sin seguimiento.
+- P1, 2026-12-23: limitar Bash en `tools` del subagente (`Bash(git diff:*)`) no se aplicó: el revisor ejecutó tests y `tsc`. Regla: no dar por impuesta una restricción que no se ha probado con una orden que deba fallar.
 - Fase 2, 2026-12-08: un test o script que lee variables del entorno (`GITHUB_STEP_SUMMARY`, `CI`, `TEST_DATABASE_URL`…) pasó en local y falló en el CI. Regla: la prueba fija esas variables ella misma, y se comprueba con la variable puesta y sin ella (por ejemplo `GITHUB_STEP_SUMMARY=/dev/null make …`) antes de dar nada por verde. «Verde en local» no es «verde en CI».
