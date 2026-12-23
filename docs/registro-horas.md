@@ -17,14 +17,14 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 |---|---|---|---|---|---|---|
 | 2026-12-08 | Fases 0 y 1: repositorio y esqueleto del monorepo | Entorno | 2,25 | 0,5 | −78 % | Commits en `feature/entrega-2-jsg` y `chore/entorno` |
 | 2026-12-08 | Fase 2: guardarraíles y CI (2.1–2.3) | Entorno | 2,75 | 0,5 | −82 % | Horas dedicadas por el autor. Escritura de los ficheros por el agente. Control negativo del CI hecho en rama desechable (rojo por `expected 1 to be 2`). Pendiente: el merge del PR |
+| 2026-12-11 | Alineación README↔documento y Mantenimiento (2.7) | Entorno | 1 | 0,2 | −80 % | Unos 10 minutos del autor |
+| 2026-12-23 | P1. Motor de reglas y catálogo (BE-1, parte 1) | Producto | 1,5 | 0,5 | −67 % | De 12:20 a 12:50, hasta el merge del PR 3 con el CI en verde. 71 tests unitarios. Revisor sin graves |
 
 ## Pendiente (estimado del plan)
 
 | Pieza | Cuenta | Estimado (h) |
 |---|---|---|
-| Alineación README↔documento y Mantenimiento (2.7) | Entorno | 1 |
 | Trazabilidad (2.5) y deriva del OpenAPI (2.6) | Entorno | 2 |
-| P1. Motor de reglas y catálogo | Producto | 1,5 |
 | P2. Modelo de datos (BD-1) | Producto | 1,1 |
 | P3. Cuentas, equipos y sesión (sin invitaciones ni límite de intentos) | Producto | 1 |
 | P4b. Rebanada vertical (adelantada) | Producto | 1 |
@@ -40,5 +40,5 @@ replanifica (regla de la sección 15 de `docs/producto.md`).
 
 | Cuenta | Estimado (h) | Real hasta hoy (h) |
 |---|---|---|
-| Entorno | ~8 | 1,0 |
-| Producto | ~13,4 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0 |
+| Entorno | ~8 | 1,2 |
+| Producto | ~13,4 (+0,75–1 del experimento de OpenSpec) + 1,5 de cierre | 0,5 |
