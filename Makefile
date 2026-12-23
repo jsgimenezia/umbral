@@ -12,7 +12,7 @@ VITEST_ARGS ?=
 
 .PHONY: help install env preparar db-up db-down db-test-reset migrate migracion \
         build lint typecheck test test-unit test-int dev-backend dev-frontend \
-        hooks secretos probar-guardarrailes alineacion ci-calidad ci-integracion ci-local
+        hooks secretos probar-guardarrailes alineacion trazabilidad ci-calidad ci-integracion ci-local
 
 # La ayuda sale de los comentarios `## ` de cada objetivo: no hay otra lista que mantener.
 help: ## Muestra esta ayuda
@@ -96,6 +96,10 @@ alineacion: ## Comprueba que el README sigue alineado con docs/producto.md (y qu
 	node scripts/alineacion.mjs
 	node scripts/alineacion.mjs --probar
 
-ci-calidad: lint typecheck test-unit build secretos probar-guardarrailes alineacion ## Parte del CI sin base de datos
+trazabilidad: ## Comprueba los códigos y escenarios que citan los tests y lista lo no cubierto
+	node scripts/trazabilidad.mjs
+	node scripts/trazabilidad.mjs --probar
+
+ci-calidad: lint typecheck test-unit build secretos probar-guardarrailes alineacion trazabilidad ## Parte del CI sin base de datos
 
 ci-local: ci-calidad db-up ci-integracion ## Lo mismo que comprueba la integración continua
